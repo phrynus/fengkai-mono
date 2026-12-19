@@ -5,7 +5,7 @@ Fengkai Mono automated build.
 Pipeline:
 1. Read latest GitHub Releases of Maple Mono (incl. pre-releases) and LXGW WenKai GB.
 2. Compare a source fingerprint against state.json; skip if nothing changed (unless --force).
-3. Download MapleMono-TTF.zip (3 weights) and WenKai Mono GB TTF assets (3 weights).
+3. Download MapleMonoSL-TTF.zip (official Slim width build, 3 weights) and WenKai Mono GB TTF assets (3 weights).
 4. Merge into FengkaiMono-{Light,Regular,Medium}.ttf via tools/merger.py.
 5. Render preview.png via headless Chromium (tools/docs.py).
 6. Regenerate README.md, state.json, build/release-notes.md, OFL.txt.
@@ -46,7 +46,7 @@ OUT_DIR = BUILD_DIR / "out"
 
 MAPLE_REPO = "subframe7536/maple-font"
 WENKAI_REPO = "lxgw/LxgwWenkaiGB"
-MAPLE_ASSET = "MapleMono-TTF.zip"
+MAPLE_ASSET = "MapleMonoSL-TTF.zip"
 DEFAULT_REPO = "phrynus/fengkai-mono"
 UA = "fengkai-mono-builder (+https://github.com/phrynus/fengkai-mono)"
 
