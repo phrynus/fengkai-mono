@@ -16,20 +16,20 @@
 
 ## 下载
 
-最新版本见 **[Releases](https://github.com/phrynus/fengkai-mono/releases)**。当前构建：[`v2026.12.19-4`](https://github.com/phrynus/fengkai-mono/releases/tag/v2026.12.19-4) · 2026-12-19
+最新版本见 **[Releases](https://github.com/phrynus/fengkai-mono/releases)**。当前构建：[`v2026.12.19-5`](https://github.com/phrynus/fengkai-mono/releases/tag/v2026.12.19-5) · 2026-12-19
 
 | 字重 | 文件 | Maple Mono 源 | 霞鹜文楷 GB 源 | 大小 | SHA-256 |
 |---|---|---|---|---|---|
-| 300 Light | [FengkaiMono-Light.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-4/FengkaiMono-Light.ttf) | `MapleMonoSL-ExtraLight.ttf` | `LXGWWenKaiMonoGB-Light.ttf` | 25.95 MB | `41df3f2fa87d9e41b18815d2b95e514477fbf3e5792b7c7a0301fc1273a2c18b` |
-| 400 Regular | [FengkaiMono-Regular.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-4/FengkaiMono-Regular.ttf) | `MapleMonoSL-Light.ttf` | `LXGWWenKaiMonoGB-Regular.ttf` | 24.61 MB | `5adfd80182514fcc6766028631b5d8dcbf9e7bf6f752b01b5961b40257c18261` |
-| 500 Medium | [FengkaiMono-Medium.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-4/FengkaiMono-Medium.ttf) | `MapleMonoSL-Regular.ttf` | `LXGWWenKaiMonoGB-Medium.ttf` | 24.61 MB | `29fefb6fcc0b106001823109742a8553727402c0c4eab96864047703e3910aab` |
+| 300 Light | [FengkaiMono-Light.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-5/FengkaiMono-Light.ttf) | `MapleMono-ExtraLight.ttf` | `LXGWWenKaiMonoGB-Light.ttf` | 25.93 MB | `7f2fdccb9f4a3bf0d2aae3f804b33f01f4549a358986b6e2a99294c1449ee367` |
+| 400 Regular | [FengkaiMono-Regular.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-5/FengkaiMono-Regular.ttf) | `MapleMono-Light.ttf` | `LXGWWenKaiMonoGB-Regular.ttf` | 24.60 MB | `57cddc70381af1a7f75e9bb76276a6a1bd5309e97afa6f60ed710b9ad2613405` |
+| 500 Medium | [FengkaiMono-Medium.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.19-5/FengkaiMono-Medium.ttf) | `MapleMono-Regular.ttf` | `LXGWWenKaiMonoGB-Medium.ttf` | 24.60 MB | `87ff55a2c2af523821c50a548f03df73adee2e5775b30660368bac644dc458eb` |
 
 SHA-256 校验清单：
 
 ```text
-41df3f2fa87d9e41b18815d2b95e514477fbf3e5792b7c7a0301fc1273a2c18b  FengkaiMono-Light.ttf  (300 Light, 25.95 MB)
-5adfd80182514fcc6766028631b5d8dcbf9e7bf6f752b01b5961b40257c18261  FengkaiMono-Regular.ttf  (400 Regular, 24.61 MB)
-29fefb6fcc0b106001823109742a8553727402c0c4eab96864047703e3910aab  FengkaiMono-Medium.ttf  (500 Medium, 24.61 MB)
+7f2fdccb9f4a3bf0d2aae3f804b33f01f4549a358986b6e2a99294c1449ee367  FengkaiMono-Light.ttf  (300 Light, 25.93 MB)
+57cddc70381af1a7f75e9bb76276a6a1bd5309e97afa6f60ed710b9ad2613405  FengkaiMono-Regular.ttf  (400 Regular, 24.60 MB)
+87ff55a2c2af523821c50a548f03df73adee2e5775b30660368bac644dc458eb  FengkaiMono-Medium.ttf  (500 Medium, 24.60 MB)
 ```
 
 ## 字重映射
@@ -38,9 +38,9 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 
 | 输出字体 | 字重 | Maple Mono 源（上移一档） | 霞鹜文楷 GB 源（不变） |
 |---|---|---|---|
-| `FengkaiMono-Light.ttf` | 300 Light | `MapleMonoSL-ExtraLight.ttf`（200） | `LXGWWenKaiMonoGB-Light.ttf`（300） |
-| `FengkaiMono-Regular.ttf` | 400 Regular | `MapleMonoSL-Light.ttf`（300） | `LXGWWenKaiMonoGB-Regular.ttf`（400） |
-| `FengkaiMono-Medium.ttf` | 500 Medium | `MapleMonoSL-Regular.ttf`（400） | `LXGWWenKaiMonoGB-Medium.ttf`（500） |
+| `FengkaiMono-Light.ttf` | 300 Light | `MapleMono-ExtraLight.ttf`（200） | `LXGWWenKaiMonoGB-Light.ttf`（300） |
+| `FengkaiMono-Regular.ttf` | 400 Regular | `MapleMono-Light.ttf`（300） | `LXGWWenKaiMonoGB-Regular.ttf`（400） |
+| `FengkaiMono-Medium.ttf` | 500 Medium | `MapleMono-Regular.ttf`（400） | `LXGWWenKaiMonoGB-Medium.ttf`（500） |
 
 ## 字体规格
 
@@ -48,12 +48,12 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 |---|---|---|
 | 格式 | TTF（TrueType `glyf`） | 单文件，含英文 + 中文 + 符号 |
 | UPM | 1000 | 两上游原本均为 1000 |
-| 拉丁字宽 | 500 / 1000 em（1ch，0.5 em） | Maple Mono 官方 SL（Slim）字宽，库内原样使用，未缩放 |
+| 拉丁字宽 | 500 / 1000 em（1ch，0.5 em） | 普通版 Maple 水平缩窄 ×5/6（600 → 500） |
 | 汉字 / 全宽字宽 | 1000 / 1000 em（2ch，1.0 em） | 霞鹜文楷 GB 原样保留 |
 | 宽比 | 500 : 1000 = 1 : 2.0 | 原生 2:1，表格 / 注释对齐 |
 | 垂直度量 | ascent 1020 · descent -300 · lineGap 0 | hhea / OS/2 typo / win 统一，`USE_TYPO_METRICS` |
-| x-height / cap-height | 550 / 730 | Maple Mono SL 原值（未缩放） |
-| 中文 / 西文视觉比例 | 汉字高 ≈ 1.25–1.29 × 大写字高 | 文楷汉字 ~854–942 / Maple cap 730（旧缩放方案为 ~1.50） |
+| x-height / cap-height | 495 / 657 | Maple 原值 550 / 730 × 0.9（0.9） |
+| 中文 / 英文大小比例 | 1 : 0.9 | 英文字形整体纵向 ×0.9（类似 LXGW Bright Code 的 90% 缩放，不用 SL） |
 | 字形总数 | 47,268 | Maple 基底 + 文楷补充 |
 | cmap 码位数 | 46,702 | 含 CJK 扩展区（cmap format 4 + 12） |
 | 文楷嵌入码位 | 44,779 | 仅填补 Maple 缺失码位（中文 / 韩文 / 拉丁 / 希腊 / 假名等文字） |
@@ -65,7 +65,7 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 
 1. **English first**：Maple Mono 已覆盖的码位（拉丁、希腊、数学运算符、框图、PowerLine 等）全部保留 Maple 字形，其 `GSUB`（连字 / 变体）表原样保留。
 2. **按需嵌入（Maple 优先）**：仅当 Maple Mono 缺失该码位时，才从霞鹜文楷 GB 等宽版嵌入——范围包括中文（汉字含 CJK 扩展区、中文标点、全角形式、带圈序号等）、韩文、拉丁、希腊、假名等文字，共 44,779 个；Maple Mono 已有的码位一律保留 Maple 字形，不取文楷；符号区块（麻将、卦象等）不嵌入。字形名统一加 `wk.` 前缀避免冲突。
-3. **网格对齐**：直接使用 Maple Mono 官方 **SL（Slim）字宽**（拉丁原生 500，字形不缩放），与文楷原生的半宽 500 / 全宽 1000 网格天然对齐 → 汉字恒为 2 倍拉丁宽，且保留 Maple 原始字高（cap 730 / x-height 550），中文不再显得比西文大。
+3. **网格与字号比例**：使用普通版 Maple Mono（拉丁 600 宽），水平 ×5/6 缩窄到 500 以对齐文楷原生的半宽 500 / 全宽 1000 网格（汉字恒为 2 倍拉丁宽）；再纵向 ×0.9，使中文 : 英文 = 1 : 0.9（cap 730 → 657、x-height 550 → 495），英文不再显得过大（类似 LXGW Bright Code 的「缩窄 + 90%」做法，但使用普通版 Maple 而非 SL）。
 4. **垂直度量统一**：hhea、OS/2 typo、OS/2 win 全部设为 1020 / -300，行高不再随中英文跳变。
 5. **命名**：合并字体命名为 `Fengkai Mono`，未使用霞鹜文楷的保留字体名（`LXGW`、`霞鹜`、`霞鶩`、`落霞孤鹜`、`落霞孤鶩`）；双方版权声明完整写入字体 `name` 表。
 
@@ -74,17 +74,17 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 Workflow：[`.github/workflows/build.yml`](.github/workflows/build.yml) · [运行记录](https://github.com/phrynus/fengkai-mono/actions/workflows/build.yml)
 
 - **触发**：每 6 小时定时（`cron: 23 */6 * * *`）+ 手动 `workflow_dispatch`（可选 `force` 强制重建并发布）
-- **上游检测**：读取两个上游仓库最新 Release（Maple 含预发布，取 `MapleMonoSL-TTF.zip`；文楷取 `LXGWWenKaiMonoGB-*.ttf` 直链），与 `state.json` 中的指纹比较
+- **上游检测**：读取两个上游仓库最新 Release（Maple 含预发布，取 `MapleMono-TTF.zip`；文楷取 `LXGWWenKaiMonoGB-*.ttf` 直链），与 `state.json` 中的指纹比较
 - **构建**：下载 → 提取 → `tools/merger.py` 合并 → `tools/docs.py` 生成 `preview.png` 与 `README.md`
 - **发布**：仅在源码变化或强制构建时创建 GitHub Release，上传 3 个 TTF、`preview.png`、`OFL.txt`
 - **回写**：自动提交更新后的 `README.md`、`preview.png`、`state.json`（字体本体只进 Releases，不占 Git 仓库体积）
 
 ## 当前构建信息
 
-- 构建时间（UTC）：`2026-12-19T07:50:11Z`（2026-12-19）
-- Release：[`v2026.12.19-4`](https://github.com/phrynus/fengkai-mono/releases/tag/v2026.12.19-4)
+- 构建时间（UTC）：`2026-12-19T08:06:11Z`（2026-12-19）
+- Release：[`v2026.12.19-5`](https://github.com/phrynus/fengkai-mono/releases/tag/v2026.12.19-5)
 - **Maple Mono**：[`v8.0-beta.4`](https://github.com/subframe7536/maple-font/releases/tag/v8.0-beta.4) · pre-release · 发布 2026-11-22
-  - asset：`MapleMonoSL-TTF.zip`（2.70 MB）· sha256 `ccf2ab4aa04693c285059a2f4a34ac307ef131bff0446867f2e7a603e141907e`
+  - asset：`MapleMono-TTF.zip`（2.51 MB）· sha256 `737c3fc5b65d756b04e7d4d538d84c0d459409124afe3565e2a95df86e429fe7`
   - 内部版本：`Version 8.004`
 - **LXGW WenKai GB**：[`v1.530`](https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530) · 发布 2026-10-17
   - 内部版本：`Version 1.530; October 18, 2026`
@@ -126,4 +126,4 @@ python tools/build.py --force --skip-release
 
 ---
 
-*本 README 与 `preview.png` 由 `tools/docs.py` 自动生成 · 最后构建：2026-12-19T07:50:11Z*
+*本 README 与 `preview.png` 由 `tools/docs.py` 自动生成 · 最后构建：2026-12-19T08:06:11Z*
