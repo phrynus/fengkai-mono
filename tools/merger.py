@@ -16,14 +16,18 @@ Merge rules:
   Greek, Kana (Hiragana / Katakana) and Latin ligature presentation forms.
   Any codepoint Maple already covers is never taken from WenKai; symbol blocks
   (mahjong, hexagrams, tetragrams, ...) are not embedded.
-- Maple Mono (standard 600-width build) is transformed to the 2:1 grid and 1:0.9
-  visual size ratio (similar to the LXGW Bright Code approach, but without SL):
-    * horizontal x5/6 (advance 600 -> 500, matching WenKai 500 / 1000 grid;
-      glyph x coordinates & composite offsets scaled the same way => CJK = 2 x Latin)
-    * vertical   x0.9 (English glyph size = 90% of Chinese size => 中 : 英 = 1 : 0.9;
-      cap height 730 -> 657, x-height 550 -> 495)
-  Composite glyphs: component glyphs are scaled as their own entries, so only the
-  component offsets are scaled (x by 5/6, y by 0.9); component matrices stay unchanged.
+- Layout follows the official Maple Mono CN design (Latin : CJK = 600 : 1200),
+  with a 1 : 0.9 English : Chinese visual size ratio:
+    * Latin stays at Maple Mono's native 600 advance (no horizontal squish); glyph
+      outlines are scaled vertically x0.9 (cap height 730 -> 657, x-height 550 -> 495).
+    * WenKai glyphs keep their original 1000-unit outline size, but their advance cell
+      is widened x1.2 (500/1000 -> 600/1200) and the outline is centered inside the
+      wider cell (+100 units on each side for a 1000-advance glyph): the CJK grid is
+      exactly 2 x the Latin advance (2:1), and Chinese text gets breathing room
+      around each glyph (same idea as Maple Mono CN: 600 : 1200).
+  Composite glyphs: component glyphs are handled as their own entries, so only the
+  component offsets are adjusted (Maple: y x0.9; WenKai: x shifted to keep the glyph
+  centered in its widened cell); component matrices stay unchanged.
 - Vertical metrics come from Maple Mono: 1020 / -300, UPM stays 1000.
 - Glyphs taken from WenKai are prefixed with "wk." to avoid glyph-name collisions.
 - Maple's GSUB table (calt ligatures, character variants, ...) is preserved verbatim;
@@ -50,11 +54,13 @@ PREFIX = "wk."
 ASCENT = 1020
 DESCENT = 300
 
-# Standard Maple Mono (600-width) transform:
-#   x * 5/6 => advance 600 -> 500 (CJK 1000 = 2 x Latin, keeps 2:1 grid)
-#   y * 0.9 => English glyph size = 90% of Chinese size (中 : 英 = 1 : 0.9)
-SCALE_X = 500.0 / 600.0
-SCALE_Y = 0.9
+# Latin: native Maple advance 600 is kept; outlines are scaled vertically x0.9
+# (English glyph size = 90% of Chinese size => 中 : 英 = 1 : 0.9).
+LATIN_SCALE_Y = 0.9
+# WenKai: outline size unchanged, advance cell widthened x1.2 (500/1000 -> 600/1200),
+# outline centered inside the cell (+100 for a 1000-advance glyph).
+# Latin 600 : CJK 1200 = 2:1 grid, same as the official Maple Mono CN build.
+CJK_ADVANCE_SCALE = 1.2
 
 # (output file, maple upstream file, wenkai upstream file, weight class, style)
 PAIRS = [
@@ -130,15 +136,14 @@ def is_wenkai_embed_codepoint(cp: int) -> bool:
 
 
 def scale_maple(font: TTFont) -> None:
-    """Transform standard Maple Mono to the 2:1 grid with 1:0.9 visual size.
+    """Scale Maple Mono glyphs vertically to 90% (English : Chinese = 1 : 0.9).
 
-    - x coordinates, advances and composite offsets are scaled by SCALE_X (5/6):
-      Latin advance 600 -> 500, so CJK 1000 = 2 x Latin.
-    - y coordinates and composite offsets are scaled by SCALE_Y (0.9):
-      English glyph size becomes 90% of Chinese (cap 730 -> 657, x-height 550 -> 495).
+    - Advances (600) and x coordinates are NOT touched: the Latin grid stays at
+      Maple's native 600 width, which pairs with the 1200 CJK cell (2:1).
+    - y coordinates and composite offsets are scaled by LATIN_SCALE_Y (0.9):
+      cap height 730 -> 657, x-height 550 -> 495.
     - Composite glyphs keep referencing their component glyphs (which are scaled as
-      their own entries), so only the component offsets are scaled (x by SCALE_X,
-      y by SCALE_Y); no transform matrix is applied a second time.
+      their own entries), so only the component y offsets are scaled here.
     """
     glyf = font["glyf"]
     hmtx = font["hmtx"].metrics
@@ -152,13 +157,12 @@ def scale_maple(font: TTFont) -> None:
             ng.components = []
             for comp in glyph.components:
                 nc = copy.copy(comp)
-                nc.x = int(round(comp.x * SCALE_X))
-                nc.y = int(round(comp.y * SCALE_Y))
+                nc.y = int(round(comp.y * LATIN_SCALE_Y))
                 ng.components.append(nc)
             new_glyphs[name] = ng
         else:
             pen = TTGlyphPen(None)
-            glyph.draw(TransformPen(pen, (SCALE_X, 0, 0, SCALE_Y, 0, 0)), glyf)
+            glyph.draw(TransformPen(pen, (1, 0, 0, LATIN_SCALE_Y, 0, 0)), glyf)
             new_glyphs[name] = pen.glyph()
 
     glyf.glyphs = new_glyphs
@@ -166,8 +170,8 @@ def scale_maple(font: TTFont) -> None:
         g = new_glyphs[name]
         g.recalcBounds(glyf)
         adv, lsb = hmtx[name]
-        new_lsb = int(round(lsb * SCALE_X)) if g.numberOfContours == 0 else g.xMin
-        hmtx[name] = (int(round(adv * SCALE_X)), new_lsb)
+        new_lsb = lsb if g.numberOfContours == 0 else g.xMin
+        hmtx[name] = (adv, new_lsb)
 
 
 def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
@@ -191,19 +195,32 @@ def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
         copied[old_name] = new_name
 
         src = w_glyf[old_name]
+        adv, lsb = w_hmtx[old_name]
+        new_adv = int(round(adv * CJK_ADVANCE_SCALE))
+        dx = int(round((new_adv - adv) / 2))  # center the glyph in the wider cell
+
         if src.isComposite():
             g = copy.copy(src)
             g.components = []
             for comp in src.components:
                 c = copy.copy(comp)
                 c.glyphName = copy_glyph(comp.glyphName)
+                comp_adv = w_hmtx[comp.glyphName][0]
+                comp_dx = int(round((int(round(comp_adv * CJK_ADVANCE_SCALE)) - comp_adv) / 2))
+                # component glyph is itself shifted by comp_dx; adjust offset so the
+                # composite outline ends up shifted by dx (same rule as simple glyphs)
+                c.x = int(round(comp.x + dx - comp_dx))
                 g.components.append(c)
             m_glyf.glyphs[new_name] = g
+            g.recalcBounds(m_glyf)
+            m_hmtx[new_name] = (new_adv, g.xMin if g.numberOfContours else int(round(lsb + dx)))
         else:
-            # reuse the expanded glyph object directly (no mutation happens on save)
-            m_glyf.glyphs[new_name] = src
-
-        m_hmtx[new_name] = w_hmtx[old_name]
+            g = copy.deepcopy(src)
+            if dx and g.numberOfContours > 0:
+                g.coordinates.translate((dx, 0))
+                g.recalcBounds(m_glyf)
+            m_glyf.glyphs[new_name] = g
+            m_hmtx[new_name] = (new_adv, g.xMin if g.numberOfContours else int(round(lsb + dx)))
         return new_name
 
     added: dict[int, str] = {}
@@ -274,8 +291,9 @@ def finalize(
     add(6, ps_name)
     add(
         10,
-        "Fengkai Mono: Maple Mono (Latin: x5/6 width + x0.9 glyph size) + LXGW WenKai Mono GB (CJK) merged monospace font. "
-        "Latin advance 500 / CJK advance 1000 (2:1 grid), English:Chinese size 0.9, UPM 1000, ascent 1020, descent 300.",
+        "Fengkai Mono: Maple Mono (Latin 600, vertical x0.9) + LXGW WenKai Mono GB "
+        "(CJK 1200 cell, native outline centered) merged monospace font. "
+        "Latin 600 : CJK 1200 (2:1 grid), English:Chinese size 0.9, UPM 1000, ascent 1020, descent 300.",
     )
     add(13, OFL_DESC)
     add(14, "https://openfontlicense.org")
@@ -290,8 +308,8 @@ def finalize(
     os2.sTypoLineGap = 0
     os2.usWinAscent = ASCENT
     os2.usWinDescent = DESCENT
-    os2.sxHeight = int(round(os2.sxHeight * SCALE_Y))
-    os2.sCapHeight = int(round(os2.sCapHeight * SCALE_Y))
+    os2.sxHeight = int(round(os2.sxHeight * LATIN_SCALE_Y))
+    os2.sCapHeight = int(round(os2.sCapHeight * LATIN_SCALE_Y))
     fs = os2.fsSelection & ~0x41  # clear ITALIC + REGULAR bits
     if is_regular:
         fs |= 0x40  # REGULAR
@@ -382,8 +400,8 @@ def merge_one(
         "upm": font["head"].unitsPerEm,
         "latin_advance": hmtx[cmap[ord("M")]][0],
         "cjk_advance": hmtx[cmap[ord("中")]][0],
-        "latin_scale_x": round(SCALE_X, 6),
-        "latin_scale_y": SCALE_Y,
+        "latin_scale_y": LATIN_SCALE_Y,
+        "cjk_advance_scale": CJK_ADVANCE_SCALE,
         "latin_cap_height": font["OS/2"].sCapHeight,
         "latin_x_height": font["OS/2"].sxHeight,
         "ascent": font["hhea"].ascent,

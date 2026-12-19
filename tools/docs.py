@@ -90,7 +90,7 @@ def write_readme(path: Path, info: dict) -> None:
 [![Build](https://github.com/{repo}/actions/workflows/build.yml/badge.svg)]({actions_url})
 [![License: OFL-1.1](https://img.shields.io/badge/license-OFL--1.1-blue)](OFL.txt)
 
-**Fengkai Mono（枫楷等宽）** 是一款由 **Maple Mono**（英文 / 代码为主）与 **霞鹜文楷 GB 等宽版**（中文为辅）合并而成的开源等宽字体。单一 TTF 文件同时包含英文字形与中文字形，原生 2:1 网格（拉丁 500 : 汉字 1000），无需任何 CSS `size-adjust` 修正。
+**Fengkai Mono（枫楷等宽）** 是一款由 **Maple Mono**（英文 / 代码为主）与 **霞鹜文楷 GB 等宽版**（中文为辅）合并而成的开源等宽字体。单一 TTF 文件同时包含英文字形与中文字形，沿用 Maple Mono 官方中文版的 2:1 网格（拉丁 {FT['latin']} : 汉字 {FT['cjk']}），英文 : 中文视觉大小 = 1 : 0.9，无需任何 CSS `size-adjust` 修正。
 
 > 本仓库**全自动构建**：GitHub Actions 每 6 小时检查一次上游 [Maple Mono](https://github.com/subframe7536/maple-font) 与 [霞鹜文楷 GB](https://github.com/lxgw/LxgwWenkaiGB) 的 Release；任一上游更新即自动下载字体、重新合并、生成测试预览图、发布到 **Releases**，并自动更新本说明文档。
 
@@ -130,12 +130,12 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 |---|---|---|
 | 格式 | TTF（TrueType `glyf`） | 单文件，含英文 + 中文 + 符号 |
 | UPM | {FT['upm']} | 两上游原本均为 1000 |
-| 拉丁字宽 | {FT['latin']} / 1000 em（1ch，0.5 em） | 普通版 Maple 水平缩窄 ×5/6（600 → 500） |
-| 汉字 / 全宽字宽 | {FT['cjk']} / 1000 em（2ch，1.0 em） | 霞鹜文楷 GB 原样保留 |
+| 拉丁字宽 | {FT['latin']} / 1000 em（1ch，0.6 em） | Maple 原宽保留，未做横向缩放（仅纵向 ×0.9） |
+| 汉字 / 全宽字宽 | {FT['cjk']} / 1000 em（2ch，1.2 em） | 文楷字形 1000 原大小居中于 1200 字格，两侧各留 100 空隙（同 Maple Mono 官方 CN 设计） |
 | 宽比 | {FT['latin']} : {FT['cjk']} = 1 : {FT['ratio']} | 原生 2:1，表格 / 注释对齐 |
 | 垂直度量 | ascent {FT['ascent']} · descent {FT['descent']} · lineGap {FT['line_gap']} | hhea / OS/2 typo / win 统一，`USE_TYPO_METRICS` |
 | x-height / cap-height | {FT['latin_xheight']} / {FT['latin_cap']} | Maple 原值 550 / 730 × 0.9（{FT['latin_scale_y']}） |
-| 中文 / 英文大小比例 | 1 : 0.9 | 英文字形整体纵向 ×0.9（类似 LXGW Bright Code 的 90% 缩放，不用 SL） |
+| 中文 / 英文大小比例 | 1 : 0.9 | 英文字形纵向 ×0.9；汉字字格 1200 内字形 1000 居中，留出空隙 |
 | 字形总数 | {FT['glyphs']:,} | Maple 基底 + 文楷补充 |
 | cmap 码位数 | {FT['cmap']:,} | 含 CJK 扩展区（cmap format 4 + 12） |
 | 文楷嵌入码位 | {FT['wenkai_added']:,} | 仅填补 Maple 缺失码位（中文 / 韩文 / 拉丁 / 希腊 / 假名等文字） |
@@ -147,7 +147,7 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 
 1. **English first**：Maple Mono 已覆盖的码位（拉丁、希腊、数学运算符、框图、PowerLine 等）全部保留 Maple 字形，其 `GSUB`（连字 / 变体）表原样保留。
 2. **按需嵌入（Maple 优先）**：仅当 Maple Mono 缺失该码位时，才从霞鹜文楷 GB 等宽版嵌入——范围包括中文（汉字含 CJK 扩展区、中文标点、全角形式、带圈序号等）、韩文、拉丁、希腊、假名等文字，共 {FT['wenkai_added']:,} 个；Maple Mono 已有的码位一律保留 Maple 字形，不取文楷；符号区块（麻将、卦象等）不嵌入。字形名统一加 `wk.` 前缀避免冲突。
-3. **网格与字号比例**：使用普通版 Maple Mono（拉丁 600 宽），水平 ×5/6 缩窄到 {FT['latin']} 以对齐文楷原生的半宽 500 / 全宽 1000 网格（汉字恒为 2 倍拉丁宽）；再纵向 ×0.9，使中文 : 英文 = 1 : 0.9（cap 730 → {FT['latin_cap']}、x-height 550 → {FT['latin_xheight']}），英文不再显得过大（类似 LXGW Bright Code 的「缩窄 + 90%」做法，但使用普通版 Maple 而非 SL）。
+3. **网格与字号比例**：采用与 Maple Mono 官方中文版（Maple Mono CN）相同的 2:1 网格：拉丁保持 Maple 原生 {FT['latin']} 宽，汉字字格由文楷的 1000 放大到 {FT['cjk']}（= 2 × {FT['latin']}）且文楷字形 1000 原大小居中放入（两侧各留 100 单位空隙，中文不再挤在一起）；另将英文字形纵向 ×0.9，使中文 : 英文 = 1 : 0.9（cap 730 → {FT['latin_cap']}、x-height 550 → {FT['latin_xheight']}）。
 4. **垂直度量统一**：hhea、OS/2 typo、OS/2 win 全部设为 {FT['ascent']} / {FT['descent']}，行高不再随中英文跳变。
 5. **命名**：合并字体命名为 `Fengkai Mono`，未使用霞鹜文楷的保留字体名（`LXGW`、`霞鹜`、`霞鶩`、`落霞孤鹜`、`落霞孤鶩`）；双方版权声明完整写入字体 `name` 表。
 
