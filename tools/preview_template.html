@@ -465,7 +465,7 @@
         <section>
           <h2><span class="no">02</span>Code &amp; Ligatures<span class="hint">代码 / 连字（保留 Maple GSUB）</span></h2>
           <div class="panel">
-<pre class="code"><span class="c">// 注释：英文 / 符号来自 Maple Mono，中文来自霞鹜文楷 GB</span>
+            <pre class="code"><span class="c">// 注释：英文 / 符号来自 Maple Mono，中文来自霞鹜文楷 GB</span>
 <span class="k">import</span> { useState } <span class="k">from</span> <span class="s">"react"</span>;
 
 <span class="k">const</span> <span class="f">fib</span> = (n: <span class="t">number</span>): <span class="t">number</span> =&gt;
@@ -477,7 +477,9 @@
   <span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"/api/users"</span>);
   <span class="k">return</span> (<span class="k">await</span> res.<span class="f">json</span>()).<span class="f">filter</span>(u =&gt; u.id != <span class="k">null</span>);
 }</pre>
-            <div class="liga">-&gt; --&gt; ==&gt; === !== &lt;= &gt;= &lt;- -&gt;&gt; &lt;&lt;- &lt;&gt; &lt;=&gt; =/= :: ::= ++ -- &amp;&amp; || ?? ?. ~&gt; &lt;~&gt; &lt;$&gt; &lt;|&gt; &lt;| |&gt; |&gt;&gt; :::</div>
+            <div class="liga">
+              -&gt; --&gt; ==&gt; === !== &lt;= &gt;= &lt;- -&gt;&gt; &lt;&lt;- &lt;&gt; &lt;=&gt; =/= :: ::= ++ -- &amp;&amp; || ?? ?. ~&gt; &lt;~&gt; &lt;$&gt; &lt;|&gt; &lt;| |&gt; |&gt;&gt; :::
+            </div>
           </div>
         </section>
         <section>
@@ -485,8 +487,7 @@
           <div class="panel">
             <p class="zh-big">落霞与孤鹜齐飞，秋水共长天一色。</p>
             <p class="zh-p">
-              「霞鹜文楷 GB」是基于 FONTWORKS 出品的 Klee One 衍生的开源楷体，字形遵循中国大陆国标（G 源字形），本字体使用其<b>等宽版</b>（LXGW WenKai
-              Mono GB），汉字宽度恰为拉丁字符的两倍。
+              「霞鹜文楷 GB」是基于 FONTWORKS 出品的 Klee One 衍生的开源楷体，字形遵循中国大陆国标（G 源字形），本字体使用其<b>等宽版</b>（LXGW WenKai Mono GB），汉字宽度恰为拉丁字符的两倍。
             </p>
             <p class="zh-p"><span class="hl">今天写了 42 行 TypeScript 代码，运行耗时 3.5 秒；maple + 文楷 = 最佳混排组合！</span></p>
             <p class="zh-mini">
