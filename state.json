@@ -40,8 +40,8 @@
   },
   "build": {
     "date": "2026-12-19",
-    "time_utc": "2026-12-19T06:40:17Z",
-    "release_tag": "v2026.12.19",
+    "time_utc": "2026-12-19T07:02:40Z",
+    "release_tag": "v2026.12.19-2",
     "maple_font_version": "Version 8.004",
     "wenkai_font_version": "Version 1.530; October 18, 2026"
   },
@@ -53,46 +53,46 @@
     "ascent": 928,
     "descent": -250,
     "line_gap": 0,
-    "glyphs": 48186,
-    "cmap": 47630,
-    "wenkai_added": 45707
+    "glyphs": 47268,
+    "cmap": 46702,
+    "wenkai_added": 44779
   },
   "files": [
     {
       "file": "FengkaiMono-Light.ttf",
       "weight": 300,
       "style": "Light",
-      "size": 27488892,
-      "sha256": "38a78d1c74bed633ce32e6f1db2410edde1500eaa023de7f3c46990289ee1d01",
+      "size": 27192824,
+      "sha256": "43a5b61d1c1452d0e981ffc1de30e18bd989834dda03c8fbed5ef70b140653c7",
       "source_maple": "MapleMono-ExtraLight.ttf",
       "source_wenkai": "LXGWWenKaiMonoGB-Light.ttf",
-      "glyphs": 48186,
-      "cmap_codepoints": 47630,
-      "wenkai_codepoints_added": 45707
+      "glyphs": 47268,
+      "cmap_codepoints": 46702,
+      "wenkai_codepoints_added": 44779
     },
     {
       "file": "FengkaiMono-Regular.ttf",
       "weight": 400,
       "style": "Regular",
-      "size": 26085048,
-      "sha256": "0131f5799a67b2070b19ffa236fac6e1bdbfe1b6f87b712cc4c9b35520e07c14",
+      "size": 25789764,
+      "sha256": "ae404e14d8baa52a0511e1cece6da2c0625997d4c448e7d154ab0072f798b124",
       "source_maple": "MapleMono-Light.ttf",
       "source_wenkai": "LXGWWenKaiMonoGB-Regular.ttf",
-      "glyphs": 48186,
-      "cmap_codepoints": 47630,
-      "wenkai_codepoints_added": 45707
+      "glyphs": 47268,
+      "cmap_codepoints": 46702,
+      "wenkai_codepoints_added": 44779
     },
     {
       "file": "FengkaiMono-Medium.ttf",
       "weight": 500,
       "style": "Medium",
-      "size": 26082072,
-      "sha256": "e0da6e2893425d801e87798839e429c03fce2bf25f8ec0ef71417526b75c9fd1",
+      "size": 25791288,
+      "sha256": "f359b42398e92b93844e358728edb12f955ba4c6282cf9e8af547eab55ed4337",
       "source_maple": "MapleMono-Regular.ttf",
       "source_wenkai": "LXGWWenKaiMonoGB-Medium.ttf",
-      "glyphs": 48186,
-      "cmap_codepoints": 47630,
-      "wenkai_codepoints_added": 45707
+      "glyphs": 47268,
+      "cmap_codepoints": 46702,
+      "wenkai_codepoints_added": 44779
     }
   ]
 }

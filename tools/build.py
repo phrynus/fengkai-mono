@@ -96,6 +96,18 @@ def download(
 ) -> tuple[str, int]:
     """Download url to dest with size/sha256 verification and retries. Returns (sha256, size)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
+    # Reuse an already-downloaded file when it matches the expected size / sha256
+    # (makes local rebuilds fast; CI always starts from a clean checkout).
+    if dest.exists():
+        try:
+            existing_size = dest.stat().st_size
+            size_ok = expected_size is None or existing_size == expected_size
+            sha_ok = expected_sha256 is None or sha256_file(dest) == expected_sha256
+            if size_ok and sha_ok:
+                print(f"  [reuse] {dest.name} ({existing_size} bytes)")
+                return sha256_file(dest), existing_size
+        except OSError:
+            pass
     last_err: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
@@ -232,12 +244,10 @@ def main() -> int:
             set_output(release="false", tag="")
         return 0
 
-    # --- fresh build workspace ---
-    if BUILD_DIR.exists():
-        shutil.rmtree(BUILD_DIR)
-    (SRC_DIR / "maple").mkdir(parents=True)
-    (SRC_DIR / "wenkai").mkdir(parents=True)
-    OUT_DIR.mkdir(parents=True)
+    # --- build workspace (verified downloads are reused) ---
+    (SRC_DIR / "maple").mkdir(parents=True, exist_ok=True)
+    (SRC_DIR / "wenkai").mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # --- download Maple Mono zip ---
     maple_asset = pick_asset(maple_rel, MAPLE_ASSET)
@@ -331,7 +341,8 @@ def main() -> int:
     if release_needed:
         base_tag = "v" + build_date.replace("-", ".")
         tag = base_tag
-        if not args.skip_release:
+        # Skip tags that already exist (e.g. rerun on the same day / local build before CI)
+        if token:
             n = 1
             while api_exists(f"https://api.github.com/repos/{args.repo}/releases/tags/{tag}", token):
                 n += 1

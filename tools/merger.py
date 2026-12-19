@@ -10,13 +10,20 @@ Weight mapping (Maple Mono is shifted one step lighter, WenKai unchanged):
 
 Merge rules:
 - Every codepoint covered by Maple Mono keeps the Maple Mono glyph (Latin / code primary).
-- Codepoints missing from Maple Mono are filled from LXGW WenKai Mono GB.
+- LXGW WenKai Mono GB is used ONLY for codepoints MISSING from Maple Mono, and only when
+  they belong to the supported text ranges: Chinese (Han ideographs incl. extensions,
+  CJK punctuation, fullwidth forms, enclosed numbers, ...), Korean (Hangul), Latin,
+  Greek, Kana (Hiragana / Katakana) and Latin ligature presentation forms.
+  Any codepoint Maple already covers is never taken from WenKai; symbol blocks
+  (mahjong, hexagrams, tetragrams, ...) are not embedded.
 - Maple outlines + metrics are scaled by 5/6 (advance 600 -> 500) so the merged grid
   matches WenKai's native 500 (half-width) / 1000 (full-width) grid:
   CJK = 2 x Latin, so no CSS size-adjust hack is needed.
+- Composite glyphs: component glyphs are scaled as their own entries; only the component
+  offsets (x, y) are scaled, never the component transform matrix (avoid double scaling).
 - Vertical metrics are unified to 928 / -250, UPM stays 1000.
 - Glyphs taken from WenKai are prefixed with "wk." to avoid glyph-name collisions.
-- Maple's GSUB table (calt ligatures, character variants, ...) is preserved as-is;
+- Maple's GSUB table (calt ligatures, character variants, ...) is preserved verbatim;
   WenKai's own GSUB/GPOS tables are intentionally dropped (CJK needs no shaping here).
 
 Licensing:
@@ -53,33 +60,110 @@ OFL_DESC = (
     "This license is available with a FAQ at: https://openfontlicense.org"
 )
 
+# Codepoint ranges that may be embedded from LXGW WenKai Mono GB — but ONLY for codepoints
+# that Maple Mono does not cover (Maple always wins). Grouped by script for readability.
+WENKAI_EMBED_RANGES = [
+    # --- Chinese / CJK ---
+    (0x2E80, 0x2EFF),    # CJK Radicals Supplement
+    (0x2F00, 0x2FDF),    # Kangxi Radicals
+    (0x2FF0, 0x2FFF),    # Ideographic Description Characters
+    (0x3000, 0x303F),    # CJK Symbols and Punctuation
+    (0x3100, 0x312F),    # Bopomofo
+    (0x31A0, 0x31BF),    # Bopomofo Extended
+    (0x31C0, 0x31EF),    # CJK Strokes
+    (0x3200, 0x32FF),    # Enclosed CJK Letters and Months
+    (0x3300, 0x33FF),    # CJK Compatibility
+    (0x3400, 0x4DBF),    # CJK Unified Ideographs Extension A
+    (0x4E00, 0x9FFF),    # CJK Unified Ideographs
+    (0xF900, 0xFAFF),    # CJK Compatibility Ideographs
+    (0xFE10, 0xFE1F),    # Vertical Forms
+    (0xFE30, 0xFE4F),    # CJK Compatibility Forms
+    (0xFE50, 0xFE6F),    # Small Form Variants
+    (0xFF00, 0xFFEF),    # Halfwidth and Fullwidth Forms
+    (0x1F200, 0x1F2FF),  # Enclosed Ideographic Supplement
+    (0x20000, 0x2EE5F),  # CJK Unified Ideographs Extensions B-F, I
+    (0x2F800, 0x2FA1F),  # CJK Compatibility Ideographs Supplement
+    (0x30000, 0x3347F),  # CJK Unified Ideographs Extensions G-H, J
+    (0x2460, 0x24FF),    # Enclosed Alphanumerics (①②③, commonly used in Chinese text)
+    (0x2776, 0x2793),    # Dingbat circled digits (❶❷❸)
+    # --- Latin ---
+    (0x0000, 0x024F),    # Basic Latin, Latin-1 Supplement, Latin Extended-A/B
+    (0x0250, 0x036F),    # IPA Extensions, Spacing Modifier Letters, Combining Diacritics
+    (0x1D00, 0x1DBF),    # Phonetic Extensions (+ Supplement)
+    (0x1E00, 0x1EFF),    # Latin Extended Additional
+    (0x2C60, 0x2C7F),    # Latin Extended-C
+    (0xA720, 0xA7FF),    # Latin Extended-D
+    (0xAB30, 0xAB6F),    # Latin Extended-E
+    (0xFB00, 0xFB06),    # Latin ligatures (ff, fi, fl, ffi, ffl, st)
+    (0x10780, 0x107BF),  # Latin Extended-F
+    (0x1DF00, 0x1DFFF),  # Latin Extended-G
+    # --- Greek ---
+    (0x0370, 0x03FF),    # Greek and Coptic
+    (0x1F00, 0x1FFF),    # Greek Extended
+    # --- Kana (Japanese) ---
+    (0x3040, 0x309F),    # Hiragana
+    (0x30A0, 0x30FF),    # Katakana
+    (0x31F0, 0x31FF),    # Katakana Phonetic Extensions
+    (0x1AFF0, 0x1AFFF),  # Kana Extended-B
+    (0x1B000, 0x1B16F),  # Kana Supplement, Kana Extended-A, Small Kana Extension
+    # --- Hangul (Korean) ---
+    (0x1100, 0x11FF),    # Hangul Jamo
+    (0x3130, 0x318F),    # Hangul Compatibility Jamo
+    (0xA960, 0xA97F),    # Hangul Jamo Extended-A
+    (0xAC00, 0xD7AF),    # Hangul Syllables
+    (0xD7B0, 0xD7FF),    # Hangul Jamo Extended-B
+]
+
+
+def is_wenkai_embed_codepoint(cp: int) -> bool:
+    """True if cp belongs to a text range that may be embedded from WenKai
+    (only used for codepoints that Maple Mono does not cover)."""
+    return any(lo <= cp <= hi for lo, hi in WENKAI_EMBED_RANGES)
+
 
 def scale_maple(font: TTFont) -> None:
-    """Scale Maple Mono outlines and advances by SCALE (5/6), keeping glyph names."""
+    """Scale Maple Mono outlines and advances by SCALE (5/6), keeping glyph names.
+
+    Simple glyphs are scaled via TransformPen. Composite glyphs are handled without
+    TransformPen: their component glyphs are separately scaled font entries, so only the
+    component offsets (x, y) must be scaled here; scaling the component transform matrix
+    as well would scale component glyphs a second time (e.g. the dot of i/j).
+    """
     glyf = font["glyf"]
     hmtx = font["hmtx"].metrics
     order = font.getGlyphOrder()
-    glyph_set = font.getGlyphSet()
 
     new_glyphs = {}
     for name in order:
-        pen = TTGlyphPen(glyph_set)
-        glyph_set[name].draw(TransformPen(pen, (SCALE, 0, 0, SCALE, 0, 0)))
-        g = pen.glyph()
-        g.recalcBounds(glyf)
-        new_glyphs[name] = g
+        glyph = glyf[name]
+        if glyph.isComposite():
+            ng = copy.copy(glyph)
+            ng.components = []
+            for comp in glyph.components:
+                nc = copy.copy(comp)
+                nc.x = int(round(comp.x * SCALE))
+                nc.y = int(round(comp.y * SCALE))
+                ng.components.append(nc)
+            new_glyphs[name] = ng
+        else:
+            pen = TTGlyphPen(None)
+            glyph.draw(TransformPen(pen, (SCALE, 0, 0, SCALE, 0, 0)), glyf)
+            new_glyphs[name] = pen.glyph()
 
+    glyf.glyphs = new_glyphs
     for name in order:
-        adv, lsb = hmtx[name]
         g = new_glyphs[name]
+        g.recalcBounds(glyf)
+        adv, lsb = hmtx[name]
         new_lsb = int(round(lsb * SCALE)) if g.numberOfContours == 0 else g.xMin
         hmtx[name] = (int(round(adv * SCALE)), new_lsb)
 
-    glyf.glyphs = new_glyphs
 
+def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
+    """Embed WenKai glyphs for Chinese codepoints missing from Maple.
 
-def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int]:
-    """Copy WenKai glyphs for codepoints missing from Maple. Returns (cps_added, glyphs_added)."""
+    Returns (cps_added, glyphs_added, cps_skipped_non_chinese).
+    """
     m_cmap = font.getBestCmap()
     w_cmap = wenkai.getBestCmap()
     m_glyf = font["glyf"]
@@ -112,8 +196,12 @@ def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int]:
         return new_name
 
     added: dict[int, str] = {}
+    skipped = 0
     for cp, old_name in w_cmap.items():
         if cp in m_cmap:
+            continue
+        if not is_wenkai_embed_codepoint(cp):
+            skipped += 1
             continue
         added[cp] = copy_glyph(old_name)
 
@@ -134,7 +222,7 @@ def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int]:
         elif table.format == 12:
             table.cmap.update(added)
 
-    return len(added), len(copied)
+    return len(added), len(copied), skipped
 
 
 def finalize(
@@ -260,7 +348,7 @@ def merge_one(
     version_str = ("Version " + (build_date or "1.000")) + ("; " + " + ".join(src_parts) if src_parts else "")
 
     scale_maple(font)
-    cps_added, wenkai_glyphs = add_wenkai_fallback(font, wenkai)
+    cps_added, wenkai_glyphs, cps_skipped = add_wenkai_fallback(font, wenkai)
     finalize(font, weight, style, maple_copyright, wenkai_copyright, version_str, build_date)
 
     font.save(str(out_path))
@@ -279,6 +367,7 @@ def merge_one(
         "cmap_codepoints": len(cmap),
         "wenkai_codepoints_added": cps_added,
         "wenkai_glyphs_added": wenkai_glyphs,
+        "wenkai_codepoints_skipped_non_chinese": cps_skipped,
         "upm": font["head"].unitsPerEm,
         "latin_advance": hmtx[cmap[ord("M")]][0],
         "cjk_advance": hmtx[cmap[ord("中")]][0],

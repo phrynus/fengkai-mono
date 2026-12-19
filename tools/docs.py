@@ -137,7 +137,7 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 | x-height / cap-height | 458 / 608 | 随 Maple ×5/6 缩放 |
 | 字形总数 | {FT['glyphs']:,} | Maple 基底 + 文楷补充 |
 | cmap 码位数 | {FT['cmap']:,} | 含 CJK 扩展区（cmap format 4 + 12） |
-| 文楷补充码位 | {FT['wenkai_added']:,} | Maple 缺失的码位（汉字、全角标点、序号等） |
+| 文楷嵌入码位 | {FT['wenkai_added']:,} | 仅填补 Maple 缺失码位（中文 / 韩文 / 拉丁 / 希腊 / 假名等文字） |
 | 字重 | 300 / 400 / 500 | Light / Regular / Medium |
 | OpenType 特性 | Maple `GSUB` 保留 | `calt` 连字、`cvXX` / `ssXX` 变体等全部可用 |
 | Hinting | 无 | 上游源字体本身均无 TrueType 指令 |
@@ -145,7 +145,7 @@ Maple Mono 整体上移一档（ExtraLight→Light、Light→Regular、Regular�
 ## 合并规则
 
 1. **English first**：Maple Mono 已覆盖的码位（拉丁、希腊、数学运算符、框图、PowerLine 等）全部保留 Maple 字形，其 `GSUB`（连字 / 变体）表原样保留。
-2. **中文回退**：Maple Mono 缺失的 {FT['wenkai_added']:,} 个码位从霞鹜文楷 GB 等宽版补入（汉字、全角标点、全角字母、带圈序号等），字形名统一加 `wk.` 前缀避免冲突。
+2. **按需嵌入（Maple 优先）**：仅当 Maple Mono 缺失该码位时，才从霞鹜文楷 GB 等宽版嵌入——范围包括中文（汉字含 CJK 扩展区、中文标点、全角形式、带圈序号等）、韩文、拉丁、希腊、假名等文字，共 {FT['wenkai_added']:,} 个；Maple Mono 已有的码位一律保留 Maple 字形，不取文楷；符号区块（麻将、卦象等）不嵌入。字形名统一加 `wk.` 前缀避免冲突。
 3. **网格归一**：Maple 轮廓与度量 ×5/6（拉丁 600 → 500），与文楷原生的半宽 500 / 全宽 1000 网格对齐 → 汉字恒为 2 倍拉丁宽。
 4. **垂直度量统一**：hhea、OS/2 typo、OS/2 win 全部设为 {FT['ascent']} / {FT['descent']}，行高不再随中英文跳变。
 5. **命名**：合并字体命名为 `Fengkai Mono`，未使用霞鹜文楷的保留字体名（`LXGW`、`霞鹜`、`霞鶩`、`落霞孤鹜`、`落霞孤鶩`）；双方版权声明完整写入字体 `name` 表。
@@ -232,7 +232,7 @@ Maple Mono `{M['tag']}` + LXGW WenKai GB `{W['tag']}` 合并构建（{info['buil
 ### 规格
 
 - 单一 TTF：UPM {info['metrics']['upm']} · 拉丁 {info['metrics']['latin']} / 汉字 {info['metrics']['cjk']}（1:{info['metrics']['ratio']}）· ascent {info['metrics']['ascent']} / descent {info['metrics']['descent']}
-- {info['metrics']['glyphs']:,} 字形 · {info['metrics']['cmap']:,} 码位（含 {info['metrics']['wenkai_added']:,} 个文楷补充码位）
+- {info['metrics']['glyphs']:,} 字形 · {info['metrics']['cmap']:,} 码位（含 {info['metrics']['wenkai_added']:,} 个文楷中文码位）
 - 字重映射：Maple ExtraLight→Light(300) / Light→Regular(400) / Regular→Medium(500)；文楷 Light/Regular/Medium 不变
 - 附加资源：`preview.png`（测试预览图）、`OFL.txt`（SIL Open Font License 1.1 全文）
 
