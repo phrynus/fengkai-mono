@@ -1,0 +1,14 @@
+# Build workspace / downloaded & generated fonts (published via GitHub Releases, not git)
+build/
+fonts/
+*.ttf
+*.otf
+*.zip
+*.7z
+
+# Local-only files (not part of the automated repo)
+index.html
+tools/merge_fonts.py
+tools/__pycache__/
+__pycache__/
+*.pyc

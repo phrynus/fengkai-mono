@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fengkai Mono · preview</title>
+    <style>
+      @font-face {
+        font-family: 'Fengkai Mono';
+        src: url('out/FengkaiMono-Light.ttf') format('truetype');
+        font-weight: 300;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Fengkai Mono';
+        src: url('out/FengkaiMono-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Fengkai Mono';
+        src: url('out/FengkaiMono-Medium.ttf') format('truetype');
+        font-weight: 500;
+        font-style: normal;
+        font-display: block;
+      }
+
+      :root {
+        --bg: #0e0f16;
+        --panel: #161824;
+        --panel2: #1d2030;
+        --panel3: #24283c;
+        --border: #2c3048;
+        --fg: #e4e2ef;
+        --dim: #8d8caa;
+        --pink: #f2a5c0;
+        --cyan: #9ccfd8;
+        --green: #9ece6a;
+        --yellow: #e0af68;
+        --red: #f7768e;
+        --purple: #c4a7e7;
+        --blue: #7dcfff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+      }
+      body {
+        width: 1400px;
+        color: var(--fg);
+        font-family: 'Fengkai Mono', monospace;
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #card {
+        width: 1400px;
+        padding: 30px 34px 22px;
+      }
+
+      /* header */
+      .head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 42px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        line-height: 1.1;
+      }
+      h1 .cn {
+        color: var(--cyan);
+        font-weight: 400;
+        margin-left: 12px;
+        letter-spacing: 4px;
+      }
+      .tagline {
+        margin: 8px 0 0;
+        color: var(--dim);
+        font-size: 15px;
+      }
+      .stamp {
+        flex: none;
+        text-align: right;
+        font-size: 12px;
+        color: var(--dim);
+        line-height: 1.8;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        min-width: 240px;
+      }
+      .stamp b {
+        color: var(--fg);
+        font-weight: 400;
+      }
+      .stamp .tag {
+        color: var(--pink);
+      }
+
+      .chips {
+        margin: 14px 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        padding: 3px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--pink);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .chip.c2 {
+        color: var(--cyan);
+      }
+      .chip.c3 {
+        color: var(--green);
+      }
+
+      /* info grid */
+      .grid3 {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.05fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .panel h3 {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 1.5px;
+        color: var(--yellow);
+      }
+      .panel h3 .zh {
+        color: var(--dim);
+        letter-spacing: 1px;
+        margin-left: 6px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 10px;
+        row-gap: 3px;
+        font-size: 12px;
+      }
+      .kv .k {
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .kv .v {
+        color: var(--fg);
+        word-break: break-all;
+      }
+      .kv .v .accent {
+        color: var(--cyan);
+      }
+      .kv .v .pink {
+        color: var(--pink);
+      }
+      .kv .v .green {
+        color: var(--green);
+      }
+      .kv .v small {
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .subhead {
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+        color: var(--pink);
+        font-size: 12px;
+      }
+      .hash {
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .fileline {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+      .fileline .wt {
+        flex: none;
+        width: 78px;
+        color: var(--yellow);
+      }
+      .fileline .fn {
+        color: var(--cyan);
+      }
+      .fileline .meta {
+        color: var(--dim);
+        margin-left: auto;
+        white-space: nowrap;
+        font-size: 11px;
+      }
+
+      /* sections */
+      section {
+        margin-top: 20px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 400;
+        letter-spacing: 1px;
+        color: var(--cyan);
+      }
+      h2 .no {
+        color: var(--dim);
+        margin-right: 8px;
+      }
+      h2 .hint {
+        color: var(--dim);
+        font-size: 12px;
+        margin-left: 10px;
+        letter-spacing: 0;
+      }
+
+      /* weights */
+      .wrow {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        padding: 7px 2px;
+        border-bottom: 1px dashed var(--border);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .wrow:last-child {
+        border-bottom: 0;
+      }
+      .wrow .wlab {
+        flex: none;
+        width: 96px;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .wrow .wtext {
+        font-size: 19px;
+        letter-spacing: 0.2px;
+      }
+
+      /* two columns */
+      .two {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .two > section {
+        margin-top: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .two > section .panel {
+        flex: 1;
+      }
+      pre.code {
+        margin: 0;
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.55;
+        white-space: pre;
+        overflow: hidden;
+      }
+      .c {
+        color: #6e6a86;
+        font-style: italic;
+      }
+      .k {
+        color: var(--purple);
+      }
+      .s {
+        color: #a3be8c;
+      }
+      .n {
+        color: var(--yellow);
+      }
+      .f {
+        color: var(--blue);
+      }
+      .t {
+        color: #7aa2f7;
+      }
+      .liga {
+        margin-top: 8px;
+        padding: 6px 10px;
+        background: var(--panel2);
+        border-radius: 7px;
+        color: var(--yellow);
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        letter-spacing: 0.5px;
+      }
+      .zh-big {
+        margin: 0 0 6px;
+        font-size: 24px;
+        color: var(--fg);
+        letter-spacing: 1px;
+      }
+      .zh-p {
+        margin: 0 0 6px;
+        font-size: 15px;
+        line-height: 1.85;
+      }
+      .zh-p .hl {
+        color: var(--pink);
+      }
+      .zh-mini {
+        margin-top: 6px;
+        color: var(--dim);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+      .zh-mini b {
+        color: var(--fg);
+        font-weight: 400;
+      }
+
+      /* symbols */
+      .symrow {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding: 2px 0;
+      }
+      .symrow .lbl {
+        flex: none;
+        width: 58px;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .symrow .sym {
+        font-size: 15px;
+        letter-spacing: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      /* sizes */
+      .sizes {
+        display: flex;
+        gap: 26px;
+        align-items: flex-start;
+      }
+      .size-col {
+        flex: 1;
+        min-width: 0;
+      }
+      .srow {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        border-bottom: 1px dashed var(--border);
+        padding: 1px 0;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .srow .slab {
+        flex: none;
+        width: 44px;
+        text-align: right;
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .srow .stxt {
+        line-height: 1.15;
+      }
+
+      /* alignment */
+      .align-row {
+        background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1ch, transparent 1ch 2ch);
+        padding: 3px 8px;
+        border-radius: 5px;
+        margin-bottom: 4px;
+        font-size: 16px;
+        letter-spacing: 0;
+        width: fit-content;
+      }
+      .align-result {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--green);
+      }
+
+      footer {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--dim);
+        font-size: 11px;
+        line-height: 1.8;
+      }
+      footer b {
+        color: var(--fg);
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <header class="head">
+        <div>
+          <h1>Fengkai Mono <span class="cn">枫楷等宽</span></h1>
+          <p class="tagline">Maple Mono（英文 / 代码为主） × 霞鹜文楷 GB 等宽版（中文为辅） → 合并为单一等宽字体 · 原生 2:1 网格</p>
+        </div>
+        <div class="stamp" id="stamp"></div>
+      </header>
+      <div class="chips" id="chips"></div>
+
+      <div class="grid3">
+        <div class="panel" id="card-sources"></div>
+        <div class="panel" id="card-metrics"></div>
+        <div class="panel" id="card-files"></div>
+      </div>
+
+      <section>
+        <h2><span class="no">01</span>Weights<span class="hint">字重 300 / 400 / 500（Maple 上移一档 · 文楷不变）</span></h2>
+        <div class="panel">
+          <div class="wrow">
+            <span class="wlab">300 Light</span>
+            <span class="wtext" style="font-weight: 300">The quick brown fox jumps over the lazy dog. 0123456789 =&gt; != === 落霞与孤鹜齐飞，秋水共长天一色。</span>
+          </div>
+          <div class="wrow">
+            <span class="wlab">400 Regular</span>
+            <span class="wtext" style="font-weight: 400">The quick brown fox jumps over the lazy dog. 0123456789 =&gt; != === 落霞与孤鹜齐飞，秋水共长天一色。</span>
+          </div>
+          <div class="wrow">
+            <span class="wlab">500 Medium</span>
+            <span class="wtext" style="font-weight: 500">The quick brown fox jumps over the lazy dog. 0123456789 =&gt; != === 落霞与孤鹜齐飞，秋水共长天一色。</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="two" style="margin-top: 20px">
+        <section>
+          <h2><span class="no">02</span>Code &amp; Ligatures<span class="hint">代码 / 连字（保留 Maple GSUB）</span></h2>
+          <div class="panel">
+<pre class="code"><span class="c">// 注释：英文 / 符号来自 Maple Mono，中文来自霞鹜文楷 GB</span>
+<span class="k">import</span> { useState } <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">const</span> <span class="f">fib</span> = (n: <span class="t">number</span>): <span class="t">number</span> =&gt;
+  n &lt;= <span class="n">1</span> ? n : <span class="f">fib</span>(n - <span class="n">1</span>) + <span class="f">fib</span>(n - <span class="n">2</span>);
+
+<span class="k">interface</span> <span class="t">User</span> { id: <span class="t">number</span>; name: <span class="t">string</span>; }
+
+<span class="k">async function</span> <span class="f">loadUsers</span>(): <span class="t">Promise</span>&lt;<span class="t">User</span>[]&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"/api/users"</span>);
+  <span class="k">return</span> (<span class="k">await</span> res.<span class="f">json</span>()).<span class="f">filter</span>(u =&gt; u.id != <span class="k">null</span>);
+}</pre>
+            <div class="liga">-&gt; --&gt; ==&gt; === !== &lt;= &gt;= &lt;- -&gt;&gt; &lt;&lt;- &lt;&gt; &lt;=&gt; =/= :: ::= ++ -- &amp;&amp; || ?? ?. ~&gt; &lt;~&gt; &lt;$&gt; &lt;|&gt; &lt;| |&gt; |&gt;&gt; :::</div>
+          </div>
+        </section>
+        <section>
+          <h2><span class="no">03</span>Chinese<span class="hint">中文（霞鹜文楷 GB 等宽版）</span></h2>
+          <div class="panel">
+            <p class="zh-big">落霞与孤鹜齐飞，秋水共长天一色。</p>
+            <p class="zh-p">
+              「霞鹜文楷 GB」是基于 FONTWORKS 出品的 Klee One 衍生的开源楷体，字形遵循中国大陆国标（G 源字形），本字体使用其<b>等宽版</b>（LXGW WenKai
+              Mono GB），汉字宽度恰为拉丁字符的两倍。
+            </p>
+            <p class="zh-p"><span class="hl">今天写了 42 行 TypeScript 代码，运行耗时 3.5 秒；maple + 文楷 = 最佳混排组合！</span></p>
+            <p class="zh-mini">
+              <b>常用字</b> 的一是不了人我在有他这中大来上国个到说们 ｜ <b>标点</b> ，。！？：；、“”‘’（）《》【】——……·<br />
+              <b>全角数字</b> ０１２３４５６７８９ ｜ <b>繁体</b> 繁體中文測試 憂鬱臺灣烏龜 ｜ <b>假名</b> あいうえお カタカナ ｜ <b>谚文</b> 한글
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <section>
+        <h2><span class="no">04</span>Symbols<span class="hint">符号（Maple 已有优先；缺失的全角 / 序号等由文楷补入）</span></h2>
+        <div class="panel">
+          <div class="symrow"><span class="lbl">运算</span><span class="sym">+ − × ÷ = ≠ ≈ &lt; &gt; ≤ ≥ ± √ ∝ ∞ ∑ ∏ ∫ ∂ ∇ ∀ ∃ ∈ ∉ ⊂ ⊃ ∪ ∩ ∅</span></div>
+          <div class="symrow"><span class="lbl">编程</span><span class="sym">! @ # $ % ^ &amp; * ( ) [ ] { } \ | ~ ` _ - + = ; : , . ? " ' := -&gt; &lt;= &gt;= &amp;&amp; ||</span></div>
+          <div class="symrow"><span class="lbl">箭头</span><span class="sym">← ↑ → ↓ ↔ ↕ ⇐ ⇑ ⇒ ⇓ ⇔ ⤴ ⤵ ↻ ↺ ➔ ⟵ ⟶ ⟷</span></div>
+          <div class="symrow"><span class="lbl">框图</span><span class="sym">─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ═ ║ ╔ ╗ ╚ ╝ ╠ ╣ ╦ ╩ ╬ ▀ ▄ █ ░ ▒ ▓</span></div>
+          <div class="symrow"><span class="lbl">希腊</span><span class="sym">α β γ δ ε ζ η θ λ μ π σ φ ψ ω Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω</span></div>
+          <div class="symrow"><span class="lbl">货币</span><span class="sym">¥ $ € £ ¢ ₹ ₩ ₽ ₫ ₺ ₴ ｜ 序号 ① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ ㈠ ㈡ ㈢</span></div>
+          <div class="symrow"><span class="lbl">CJK</span><span class="sym">〇 一二三 十百千万亿 甲乙丙丁 ℃ ℉ № ℗ © ® ™ § ¶ † ‡ • … — –</span></div>
+          <div class="symrow"><span class="lbl">PowerLine</span><span class="sym">        ｜ 盲文 ⠁ ⠂ ⠄ ⡀ ⢀ ⣀ ｜ 棋牌 ♠ ♥ ♦ ♣ ♤ ♡ ♢ ♧</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="no">05</span>Sizes<span class="hint">字号阶梯 10px – 72px（同字号下中英文对比）</span></h2>
+        <div class="panel">
+          <div class="sizes" id="sizes"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="no">06</span>Alignment<span class="hint">对齐实测：四行各 26ch，背景每 1ch 一条竖纹，行尾完全对齐</span></h2>
+        <div class="panel">
+          <div class="align-row">一二三四五六七八九十甲乙丙</div>
+          <div class="align-row">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+          <div class="align-row">A一B二C三D四E五F六G七H八甲</div>
+          <div class="align-row">maple文楷文楷maple文楷文楷</div>
+          <div class="align-result" id="align-result">measuring…</div>
+        </div>
+      </section>
+
+      <footer>
+        <div>
+          <b>Fengkai Mono</b> · 合并衍生物（SIL OFL 1.1）· 上游：<b>Maple Mono</b>（subframe7536） + <b>LXGW WenKai GB</b>（LXGW / Klee Project）<br />
+          保留字体名声明：本字体不使用 LXGW WenKai GB 的保留名称（LXGW / 霞鹜 / 霞鶩 / 落霞孤鹜 / 落霞孤鶩）；版权声明完整保留于字体 name 表中。
+        </div>
+        <div style="text-align: right">
+          <b id="foot-repo"></b><br />
+          本图由 GitHub Actions 自动生成 · <span id="foot-date"></span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const INFO = /*__INFO__*/;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const mb = (n) => (n / 1048576).toFixed(2) + ' MB';
+      const kb = (n) => (n / 1024).toFixed(0) + ' KB';
+      const shortSha = (s) => (s ? s.slice(0, 12) : '—');
+      const day = (s) => (s ? String(s).slice(0, 10) : '—');
+
+      const M = INFO.maple;
+      const W = INFO.wenkai;
+      const FT = INFO.metrics;
+      const FILES = INFO.files;
+
+      $('stamp').innerHTML = [
+        `<div>BUILD <b>${esc(INFO.build_date)}</b></div>`,
+        `<div>RELEASE <b class="tag">${esc(INFO.tag || 'local')}</b></div>`,
+        `<div>${esc(INFO.repo)}</div>`,
+      ].join('');
+
+      $('chips').innerHTML = [
+        ['合并字体 · 单一 TTF', ''],
+        ['英文 Maple Mono 为主 · 中文霞鹜文楷 GB 为辅', 'c2'],
+        [`UPM ${FT.upm} · 拉丁 ${FT.latin} · 汉字 ${FT.cjk}（${FT.ratio}:1）`, 'c3'],
+        ['字重 300 / 400 / 500', ''],
+        ['GSUB 连字保留 · SIL OFL 1.1', 'c2'],
+        ['GitHub Actions 自动构建', ''],
+      ]
+        .map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`)
+        .join('');
+
+      $('card-sources').innerHTML = `
+        <h3>UPSTREAM SOURCES<span class="zh">上游来源</span></h3>
+        <div class="kv">
+          <span class="k">Maple Mono</span>
+          <span class="v"><span class="accent">${esc(M.tag)}</span>${M.prerelease ? ' <small>(pre-release)</small>' : ''} · ${esc(day(M.published_at))}</span>
+          <span class="k">asset</span>
+          <span class="v">${esc(M.asset)} <small>${mb(M.asset_size)}</small></span>
+          <span class="k">sha256</span>
+          <span class="v hash">${esc(M.asset_sha256 || '—')}</span>
+          <span class="k">files</span>
+          <span class="v">${M.source_files.map(esc).join('<br />')}</span>
+          <span class="k">version</span>
+          <span class="v"><small>${esc(M.font_version || '—')}</small></span>
+        </div>
+        <div class="subhead">LXGW WenKai GB · ${esc(W.tag)} · ${esc(day(W.published_at))}${W.prerelease ? ' · pre-release' : ''}</div>
+        <div class="kv">
+          ${W.assets
+            .map(
+              (a) =>
+                `<span class="k">${esc(a.name.replace('LXGWWenKaiMonoGB-', '').replace('.ttf', ''))}</span><span class="v">${esc(
+                  a.name,
+                )} <small>${mb(a.size)}</small> <span class="hash">${esc(a.sha256 ? a.sha256.slice(0, 16) : '')}</span></span>`,
+            )
+            .join('')}
+          <span class="k">version</span>
+          <span class="v"><small>${esc(W.font_version || '—')}</small></span>
+        </div>
+      `;
+
+      $('card-metrics').innerHTML = `
+        <h3>MERGED METRICS<span class="zh">合并规格</span></h3>
+        <div class="kv">
+          <span class="k">grid</span><span class="v"><span class="green">拉丁 ${FT.latin} / 汉字 ${FT.cjk} = 1 : ${FT.ratio}</span> <small>（UPM ${FT.upm}，原生 2:1）</small></span>
+          <span class="k">vertical</span><span class="v">ascent ${FT.ascent} · descent ${FT.descent} · lineGap ${FT.line_gap} <small>(USE_TYPO_METRICS)</small></span>
+          <span class="k">glyphs</span><span class="v">${FT.glyphs.toLocaleString()} <small>（Maple 基底 + 文楷补充）</small></span>
+          <span class="k">cmap</span><span class="v">${FT.cmap.toLocaleString()} codepoints</span>
+          <span class="k">fallback</span><span class="v"><span class="pink">+${FT.wenkai_added.toLocaleString()}</span> 个仅文楷码位（字形名加 <b>wk.</b> 前缀）</span>
+          <span class="k">scale</span><span class="v">Maple 轮廓/度量 ×5/6（600 → 500）· 文楷原样</span>
+          <span class="k">tables</span><span class="v">glyf · GSUB 连字保留 · cmap format 4/12 · post 2.0</span>
+          <span class="k">weights</span><span class="v">300 Light · 400 Regular · 500 Medium</span>
+        </div>
+      `;
+
+      $('card-files').innerHTML = `
+        <h3>FILES<span class="zh">产物（发布到 GitHub Releases）</span></h3>
+        ${FILES.map(
+          (f) => `
+          <div class="fileline">
+            <span class="wt">${f.weight} ${esc(f.style)}</span>
+            <span class="fn">${esc(f.file)}</span>
+            <span class="meta">${mb(f.size)}</span>
+          </div>
+          <div class="fileline" style="margin: -3px 0 4px 86px">
+            <span class="hash">⇐ ${esc(f.source_maple)} + ${esc(f.source_wenkai)}</span>
+          </div>
+          <div class="fileline" style="margin: -4px 0 6px 86px">
+            <span class="hash">sha256 ${esc(f.sha256.slice(0, 24))}…</span>
+          </div>`,
+        ).join('')}
+      `;
+
+      // sizes (small sizes left column, large sizes right column with shorter sample)
+      const SIZES_SMALL = [10, 12, 14, 16, 18, 21, 24, 28, 32];
+      const SIZES_BIG = [40, 48, 60, 72];
+      const sizeRow = (s, sample) =>
+        `<div class="srow"><span class="slab">${s}px</span><span class="stxt" style="font-size:${s}px">${sample}</span></div>`;
+      $('sizes').innerHTML =
+        `<div class="size-col">${SIZES_SMALL.map((s) => sizeRow(s, 'Maple 0123 · 霞鹜文楷 中文')).join('')}</div>` +
+        `<div class="size-col">${SIZES_BIG.map((s) => sizeRow(s, 'Maple 中文 0123')).join('')}</div>`;
+
+      // footer
+      $('foot-repo').textContent = INFO.repo_url.replace('https://', '');
+      $('foot-date').textContent = INFO.build_time_utc;
+
+      // fonts + live alignment measurement
+      (async () => {
+        await Promise.all([300, 400, 500].map((w) => document.fonts.load(w + ' 24px "Fengkai Mono"', 'Fengkai 枫楷 0123')));
+        await document.fonts.ready;
+
+        const measure = (text, sizePx) => {
+          const s = document.createElement('span');
+          s.style.cssText =
+            'position:absolute;visibility:hidden;white-space:pre;font-family:' +
+            getComputedStyle(document.body).fontFamily +
+            ';font-size:' +
+            sizePx +
+            'px;font-weight:400';
+          s.textContent = text;
+          document.body.appendChild(s);
+          const w = s.getBoundingClientRect().width;
+          s.remove();
+          return w;
+        };
+
+        const cjk10 = measure('一二三四五六七八九十', 100);
+        const lat20 = measure('MMMMMMMMMMMMMMMMMMMM', 100);
+        const rows = [...document.querySelectorAll('.align-row')].map((r) => measure(r.textContent, 16));
+        const ok =
+          Math.abs(cjk10 - lat20) < 0.5 && rows.every((w) => Math.abs(w - rows[0]) < 0.5);
+        const ratio = cjk10 / 10 / (lat20 / 20);
+        $('align-result').innerHTML =
+          (ok ? '✓ ' : '✗ ') +
+          '实测（100px 字号）：10 汉字 = ' +
+          cjk10.toFixed(1) +
+          'px · 20 拉丁 = ' +
+          lat20.toFixed(1) +
+          'px · 单字宽比 ' +
+          ratio.toFixed(2) +
+          ' · 四行 26ch 示例宽 ' +
+          rows.map((w) => w.toFixed(1)).join(' / ') +
+          'px';
+
+        window.__previewReady = true;
+      })();
+    </script>
+  </body>
+</html>
