@@ -18,12 +18,6 @@
       "published_at": "2026-10-17T18:49:29Z",
       "assets": [
         {
-          "name": "LXGWWenKaiMonoGB-Light.ttf",
-          "size": 27630272,
-          "updated_at": "2026-10-17T18:50:17Z",
-          "digest": "sha256:ca0963dc4c644d615b0ea97332044e39803d4b32ef76c079d2734883e2c6ce17"
-        },
-        {
           "name": "LXGWWenKaiMonoGB-Medium.ttf",
           "size": 26189908,
           "updated_at": "2026-10-17T18:50:15Z",
@@ -36,14 +30,29 @@
           "digest": "sha256:4baa9679b0aae3983a8b03c49f5cccce796b503b95e900120e8e6f3c07a6519c"
         }
       ]
+    },
+    "zhenkai": {
+      "repo": "lxgw/LxgwZhenKai",
+      "tag": "v0.828",
+      "prerelease": false,
+      "published_at": "2026-11-16T18:19:40Z",
+      "assets": [
+        {
+          "name": "LXGWZhenKaiSlabGB-Regular.ttf",
+          "size": 17457748,
+          "updated_at": "2026-11-30T02:45:13Z",
+          "digest": "sha256:0080f74d986f5f232bad9815c947fa68916edcf17c3ffbaf6a2f72021312034c"
+        }
+      ]
     }
   },
   "build": {
-    "date": "2026-12-19",
-    "time_utc": "2026-12-19T08:44:42Z",
-    "release_tag": "v2026.12.19-6",
+    "date": "2026-12-24",
+    "time_utc": "2026-12-24T06:48:23Z",
+    "release_tag": "v2026.12.24",
     "maple_font_version": "Version 8.004",
-    "wenkai_font_version": "Version 1.530; October 18, 2026"
+    "wenkai_font_version": "Version 1.530; October 18, 2026",
+    "zhenkai_font_version": "Version 0.828;November 17, 2026;FontCreator 15.0.0.3048 64-bit"
   },
   "metrics": {
     "upm": 1000,
@@ -51,7 +60,8 @@
     "cjk": 1200,
     "ratio": 2.0,
     "latin_scale_y": 0.9,
-    "cjk_advance_scale": 1.2,
+    "half_cell": 600,
+    "full_cell": 1200,
     "latin_cap": 657,
     "latin_xheight": 495,
     "ascent": 1020,
@@ -59,44 +69,47 @@
     "line_gap": 0,
     "glyphs": 47268,
     "cmap": 46702,
-    "wenkai_added": 44779
+    "cjk_added": 44779
   },
   "files": [
     {
       "file": "FengkaiMono-Light.ttf",
       "weight": 300,
       "style": "Light",
-      "size": 27198908,
-      "sha256": "a24788ce93cbb6266b5c71107f3856898af769052b02d2cdda4eefdf1d01d671",
-      "source_maple": "MapleMono-ExtraLight.ttf",
-      "source_wenkai": "LXGWWenKaiMonoGB-Light.ttf",
+      "size": 25798420,
+      "sha256": "578da11324f8215129932d38f4aa8191bc3e6fa6b5bd50a16d3efa6364585fac",
+      "source_maple": "MapleMono-Light.ttf",
+      "source_cjk": "LXGWWenKaiMonoGB-Regular.ttf",
+      "cjk_label": "LXGW WenKai Mono GB",
       "glyphs": 47268,
       "cmap_codepoints": 46702,
-      "wenkai_codepoints_added": 44779
+      "cjk_codepoints_added": 44779
     },
     {
       "file": "FengkaiMono-Regular.ttf",
       "weight": 400,
       "style": "Regular",
-      "size": 25798420,
-      "sha256": "db94914ab0bf7ffa4f7e67a59d75a6728579a2130f7fce478a70d4d33d26f35d",
-      "source_maple": "MapleMono-Light.ttf",
-      "source_wenkai": "LXGWWenKaiMonoGB-Regular.ttf",
+      "size": 25798348,
+      "sha256": "6c62ce1379b5da49215bf19f95e3dae7148258345fcbe07a3f0dc91e3923d693",
+      "source_maple": "MapleMono-Regular.ttf",
+      "source_cjk": "LXGWWenKaiMonoGB-Medium.ttf",
+      "cjk_label": "LXGW WenKai Mono GB",
       "glyphs": 47268,
       "cmap_codepoints": 46702,
-      "wenkai_codepoints_added": 44779
+      "cjk_codepoints_added": 44779
     },
     {
       "file": "FengkaiMono-Medium.ttf",
       "weight": 500,
       "style": "Medium",
-      "size": 25798356,
-      "sha256": "720fb4d3e895e484a16c64c23de353a9f293807fb363097c9c01e2a44a61fb8c",
-      "source_maple": "MapleMono-Regular.ttf",
-      "source_wenkai": "LXGWWenKaiMonoGB-Medium.ttf",
-      "glyphs": 47268,
-      "cmap_codepoints": 46702,
-      "wenkai_codepoints_added": 44779
+      "size": 17558020,
+      "sha256": "6a4602ca0ba5ff819d87aaa9e9c9eb984764b2e164e20c7bbac33db4ce3b4237",
+      "source_maple": "MapleMono-Medium.ttf",
+      "source_cjk": "LXGWZhenKaiSlabGB-Regular.ttf",
+      "cjk_label": "LXGW ZhenKai Slab GB",
+      "glyphs": 25253,
+      "cmap_codepoints": 24646,
+      "cjk_codepoints_added": 22723
     }
   ]
 }

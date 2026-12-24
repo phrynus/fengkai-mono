@@ -1,42 +1,50 @@
 #!/usr/bin/env python3
 """
-Merge Maple Mono (Latin primary) + LXGW WenKai Mono GB (CJK fallback)
-into single "Fengkai Mono" TTF files.
+Merge Maple Mono (Latin primary) + CJK fallback (LXGW WenKai Mono GB /
+LXGW ZhenKai Slab GB) into single "Fengkai Mono" TTF files.
 
-Weight mapping (Maple Mono is shifted one step lighter, WenKai unchanged):
-    Fengkai Mono Light   (300) = Maple Mono ExtraLight (200) + LXGW WenKai Mono GB Light   (300)
-    Fengkai Mono Regular (400) = Maple Mono Light      (300) + LXGW WenKai Mono GB Regular (400)
-    Fengkai Mono Medium  (500) = Maple Mono Regular    (400) + LXGW WenKai Mono GB Medium  (500)
+Weight mapping (Maple Mono stays unchanged, CJK source shifted up one weight;
+Medium replaces the CJK source with LXGW ZhenKai Slab GB):
+    Fengkai Mono Light   (300) = Maple Mono Light   (300) + LXGW WenKai Mono GB Regular (400)
+    Fengkai Mono Regular (400) = Maple Mono Regular (400) + LXGW WenKai Mono GB Medium  (500)
+    Fengkai Mono Medium  (500) = Maple Mono Medium  (500) + LXGW ZhenKai Slab GB Regular
 
 Merge rules:
 - Every codepoint covered by Maple Mono keeps the Maple Mono glyph (Latin / code primary).
-- LXGW WenKai Mono GB is used ONLY for codepoints MISSING from Maple Mono, and only when
+- The CJK source is used ONLY for codepoints MISSING from Maple Mono, and only when
   they belong to the supported text ranges: Chinese (Han ideographs incl. extensions,
   CJK punctuation, fullwidth forms, enclosed numbers, ...), Korean (Hangul), Latin,
   Greek, Kana (Hiragana / Katakana) and Latin ligature presentation forms.
-  Any codepoint Maple already covers is never taken from WenKai; symbol blocks
+  Any codepoint Maple already covers is never taken from the CJK source; symbol blocks
   (mahjong, hexagrams, tetragrams, ...) are not embedded.
 - Layout follows the official Maple Mono CN design (Latin : CJK = 600 : 1200),
   with a 1 : 0.9 English : Chinese visual size ratio:
     * Latin stays at Maple Mono's native 600 advance (no horizontal squish); glyph
       outlines are scaled vertically x0.9 (cap height 730 -> 657, x-height 550 -> 495).
-    * WenKai glyphs keep their original 1000-unit outline size, but their advance cell
-      is widened x1.2 (500/1000 -> 600/1200) and the outline is centered inside the
-      wider cell (+100 units on each side for a 1000-advance glyph): the CJK grid is
-      exactly 2 x the Latin advance (2:1), and Chinese text gets breathing room
-      around each glyph (same idea as Maple Mono CN: 600 : 1200).
+    * CJK-source glyphs keep their original outline size, but their advance cell is
+      snapped to the monospace grid: half-width-ish glyphs (adv <= 600, e.g. WenKai
+      500) occupy 1 cell (600), full-width glyphs (CJK 1000) occupy 2 cells (1200,
+      = 2 x Latin) and zero-width marks stay 0. The outline is centered in the cell
+      (WenKai Mono GB: 500 -> 600 with +50, 1000 -> 1200 with +100), so the CJK grid
+      is exactly 2 x the Latin advance and Chinese text gets breathing room around
+      each glyph (same idea as Maple Mono CN: 600 : 1200). ZhenKai Slab GB has
+      proportional Latin glyphs, which are snapped the same way (adv <= 600 -> 600,
+      otherwise -> 1200).
   Composite glyphs: component glyphs are handled as their own entries, so only the
-  component offsets are adjusted (Maple: y x0.9; WenKai: x shifted to keep the glyph
-  centered in its widened cell); component matrices stay unchanged.
+  component offsets are adjusted (Maple: y x0.9; CJK source: x shifted to keep the
+  glyph centered in its cell); component matrices stay unchanged.
 - Vertical metrics come from Maple Mono: 1020 / -300, UPM stays 1000.
-- Glyphs taken from WenKai are prefixed with "wk." to avoid glyph-name collisions.
+- Glyphs taken from the CJK source are prefixed with "wk." (WenKai GB) or "zk."
+  (ZhenKai Slab GB) to avoid glyph-name collisions.
 - Maple's GSUB table (calt ligatures, character variants, ...) is preserved verbatim;
-  WenKai's own GSUB/GPOS tables are intentionally dropped (CJK needs no shaping here).
+  the CJK source's own GSUB/GPOS tables are intentionally dropped (CJK needs no
+  shaping here).
 
 Licensing:
-- Both source fonts are licensed under SIL Open Font License 1.1.
-- "LXGW", "霞鹜", "霞鶩", "落霞孤鹜", "落霞孤鶩" are Reserved Font Names of LXGW WenKai GB,
-  so the merged derivative is named "Fengkai Mono" and does not use those names.
+- All source fonts are licensed under SIL Open Font License 1.1.
+- "LXGW", "霞鹜", "霞鶩", "落霞孤鹜", "落霞孤鶩" are Reserved Font Names of LXGW
+  WenKai GB and LXGW ZhenKai GB, so the merged derivative is named "Fengkai Mono"
+  and does not use those names.
 - Upstream copyright notices are copied verbatim into the merged font's name table.
 """
 
@@ -50,33 +58,61 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-PREFIX = "wk."
+HALF_CELL = 600   # 1 Latin advance: cell for half-width glyphs from the CJK source
+FULL_CELL = 1200  # 2 Latin advances: cell for full-width glyphs (CJK)
 ASCENT = 1020
 DESCENT = 300
 
 # Latin: native Maple advance 600 is kept; outlines are scaled vertically x0.9
 # (English glyph size = 90% of Chinese size => 中 : 英 = 1 : 0.9).
 LATIN_SCALE_Y = 0.9
-# WenKai: outline size unchanged, advance cell widthened x1.2 (500/1000 -> 600/1200),
-# outline centered inside the cell (+100 for a 1000-advance glyph).
-# Latin 600 : CJK 1200 = 2:1 grid, same as the official Maple Mono CN build.
-CJK_ADVANCE_SCALE = 1.2
 
-# (output file, maple upstream file, wenkai upstream file, weight class, style)
+# (output file, maple upstream file, cjk upstream file, weight class, style)
+# Maple Mono keeps its native weight; the CJK source is shifted up one weight:
+#   Light   (300) = MapleMono-Light   (300) + LXGW WenKai Mono GB Regular (400)
+#   Regular (400) = MapleMono-Regular (400) + LXGW WenKai Mono GB Medium  (500)
+#   Medium  (500) = MapleMono-Medium  (500) + LXGW ZhenKai Slab GB Regular
 PAIRS = [
-    ("FengkaiMono-Light.ttf", "MapleMono-ExtraLight.ttf", "LXGWWenKaiMonoGB-Light.ttf", 300, "Light"),
-    ("FengkaiMono-Regular.ttf", "MapleMono-Light.ttf", "LXGWWenKaiMonoGB-Regular.ttf", 400, "Regular"),
-    ("FengkaiMono-Medium.ttf", "MapleMono-Regular.ttf", "LXGWWenKaiMonoGB-Medium.ttf", 500, "Medium"),
+    ("FengkaiMono-Light.ttf", "MapleMono-Light.ttf", "LXGWWenKaiMonoGB-Regular.ttf", 300, "Light"),
+    ("FengkaiMono-Regular.ttf", "MapleMono-Regular.ttf", "LXGWWenKaiMonoGB-Medium.ttf", 400, "Regular"),
+    ("FengkaiMono-Medium.ttf", "MapleMono-Medium.ttf", "LXGWZhenKaiSlabGB-Regular.ttf", 500, "Medium"),
 ]
+
+
+def cjk_source_label(cjk_file: str) -> str:
+    """Human-readable name of the CJK upstream font for a given file name."""
+    return "LXGW ZhenKai Slab GB" if "ZhenKai" in cjk_file else "LXGW WenKai Mono GB"
+
+
+def cjk_glyph_prefix(cjk_file: str) -> str:
+    """Glyph-name prefix used for glyphs embedded from the CJK source."""
+    return "zk." if "ZhenKai" in cjk_file else "wk."
+
+
+def cjk_cell(adv: int) -> tuple[int, int]:
+    """Snap an embedded CJK-source glyph to the 600 / 1200 monospace cell grid.
+
+    - adv <= 0 (combining marks): keep as-is.
+    - adv <= HALF_CELL (half-width: halfwidth kana, proportional Latin, ...): 1 cell (600).
+    - otherwise (full-width: CJK ideographs, kana, ...): 2 cells (1200).
+    Returns (new_advance, dx) where dx centers the original outline in the cell.
+    For WenKai Mono GB (adv 500 / 1000) this equals the earlier x1.2 rule:
+    500 -> 600 (dx +50) and 1000 -> 1200 (dx +100).
+    """
+    if adv <= 0:
+        return adv, 0
+    target = HALF_CELL if adv <= HALF_CELL else FULL_CELL
+    return target, int(round((target - adv) / 2))
 
 OFL_DESC = (
     "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
     "This license is available with a FAQ at: https://openfontlicense.org"
 )
 
-# Codepoint ranges that may be embedded from LXGW WenKai Mono GB — but ONLY for codepoints
-# that Maple Mono does not cover (Maple always wins). Grouped by script for readability.
-WENKAI_EMBED_RANGES = [
+# Codepoint ranges that may be embedded from the CJK source (LXGW WenKai GB / ZhenKai GB)
+# — but ONLY for codepoints that Maple Mono does not cover (Maple always wins).
+# Grouped by script for readability.
+CJK_EMBED_RANGES = [
     # --- Chinese / CJK ---
     (0x2E80, 0x2EFF),    # CJK Radicals Supplement
     (0x2F00, 0x2FDF),    # Kangxi Radicals
@@ -129,10 +165,10 @@ WENKAI_EMBED_RANGES = [
 ]
 
 
-def is_wenkai_embed_codepoint(cp: int) -> bool:
-    """True if cp belongs to a text range that may be embedded from WenKai
+def is_cjk_embed_codepoint(cp: int) -> bool:
+    """True if cp belongs to a text range that may be embedded from the CJK source
     (only used for codepoints that Maple Mono does not cover)."""
-    return any(lo <= cp <= hi for lo, hi in WENKAI_EMBED_RANGES)
+    return any(lo <= cp <= hi for lo, hi in CJK_EMBED_RANGES)
 
 
 def scale_maple(font: TTFont) -> None:
@@ -174,30 +210,29 @@ def scale_maple(font: TTFont) -> None:
         hmtx[name] = (adv, new_lsb)
 
 
-def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
-    """Embed WenKai glyphs for Chinese codepoints missing from Maple.
+def add_cjk_fallback(font: TTFont, cjk: TTFont, prefix: str = "wk.") -> tuple[int, int, int]:
+    """Embed CJK-source glyphs for codepoints missing from Maple Mono.
 
-    Returns (cps_added, glyphs_added, cps_skipped_non_chinese).
+    Returns (cps_added, glyphs_added, cps_skipped_out_of_range).
     """
     m_cmap = font.getBestCmap()
-    w_cmap = wenkai.getBestCmap()
+    c_cmap = cjk.getBestCmap()
     m_glyf = font["glyf"]
     m_hmtx = font["hmtx"].metrics
-    w_glyf = wenkai["glyf"]
-    w_hmtx = wenkai["hmtx"].metrics
+    c_glyf = cjk["glyf"]
+    c_hmtx = cjk["hmtx"].metrics
 
-    copied: dict[str, str] = {}  # old wenkai glyph name -> new glyph name (insertion ordered)
+    copied: dict[str, str] = {}  # old CJK-source glyph name -> new glyph name (insertion ordered)
 
     def copy_glyph(old_name: str) -> str:
         if old_name in copied:
             return copied[old_name]
-        new_name = PREFIX + old_name
+        new_name = prefix + old_name
         copied[old_name] = new_name
 
-        src = w_glyf[old_name]
-        adv, lsb = w_hmtx[old_name]
-        new_adv = int(round(adv * CJK_ADVANCE_SCALE))
-        dx = int(round((new_adv - adv) / 2))  # center the glyph in the wider cell
+        src = c_glyf[old_name]
+        adv, lsb = c_hmtx[old_name]
+        new_adv, dx = cjk_cell(adv)  # snap to 600/1200 cell, center the outline
 
         if src.isComposite():
             g = copy.copy(src)
@@ -205,8 +240,8 @@ def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
             for comp in src.components:
                 c = copy.copy(comp)
                 c.glyphName = copy_glyph(comp.glyphName)
-                comp_adv = w_hmtx[comp.glyphName][0]
-                comp_dx = int(round((int(round(comp_adv * CJK_ADVANCE_SCALE)) - comp_adv) / 2))
+                comp_adv = c_hmtx[comp.glyphName][0]
+                _, comp_dx = cjk_cell(comp_adv)
                 # component glyph is itself shifted by comp_dx; adjust offset so the
                 # composite outline ends up shifted by dx (same rule as simple glyphs)
                 c.x = int(round(comp.x + dx - comp_dx))
@@ -225,10 +260,10 @@ def add_wenkai_fallback(font: TTFont, wenkai: TTFont) -> tuple[int, int, int]:
 
     added: dict[int, str] = {}
     skipped = 0
-    for cp, old_name in w_cmap.items():
+    for cp, old_name in c_cmap.items():
         if cp in m_cmap:
             continue
-        if not is_wenkai_embed_codepoint(cp):
+        if not is_cjk_embed_codepoint(cp):
             skipped += 1
             continue
         added[cp] = copy_glyph(old_name)
@@ -257,8 +292,9 @@ def finalize(
     font: TTFont,
     weight: int,
     style: str,
+    cjk_label: str,
     maple_copyright: str,
-    wenkai_copyright: str,
+    cjk_copyright: str,
     version_str: str,
     build_date: str,
 ) -> None:
@@ -270,7 +306,7 @@ def finalize(
     copyright_text = (
         maple_copyright.strip()
         + "\n"
-        + wenkai_copyright.strip()
+        + cjk_copyright.strip()
         + "\nFengkai Mono is a merged derivative combining the above fonts; "
         "licensed under the SIL Open Font License, Version 1.1."
     )
@@ -291,8 +327,9 @@ def finalize(
     add(6, ps_name)
     add(
         10,
-        "Fengkai Mono: Maple Mono (Latin 600, vertical x0.9) + LXGW WenKai Mono GB "
-        "(CJK 1200 cell, native outline centered) merged monospace font. "
+        "Fengkai Mono: Maple Mono (Latin 600, vertical x0.9) + "
+        + cjk_label
+        + " (CJK 1200 cell, native outline centered) merged monospace font. "
         "Latin 600 : CJK 1200 (2:1 grid), English:Chinese size 0.9, UPM 1000, ascent 1020, descent 300.",
     )
     add(13, OFL_DESC)
@@ -347,38 +384,41 @@ def _sha256(path: Path) -> str:
 
 def merge_one(
     maple_path: str | Path,
-    wenkai_path: str | Path,
+    cjk_path: str | Path,
     out_path: str | Path,
     weight: int,
     style: str,
     maple_version: str = "",
-    wenkai_version: str = "",
+    cjk_version: str = "",
     build_date: str = "",
 ) -> dict:
     """Merge one weight pair and return metadata about the generated font."""
     maple_path = Path(maple_path)
-    wenkai_path = Path(wenkai_path)
+    cjk_path = Path(cjk_path)
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     font = TTFont(str(maple_path))
-    wenkai = TTFont(str(wenkai_path))
+    cjk = TTFont(str(cjk_path))
 
     maple_copyright = font["name"].getDebugName(0) or ""
-    wenkai_copyright = wenkai["name"].getDebugName(0) or ""
+    cjk_copyright = cjk["name"].getDebugName(0) or ""
     maple_ver_internal = font["name"].getDebugName(5) or ""
-    wenkai_ver_internal = wenkai["name"].getDebugName(5) or ""
+    cjk_ver_internal = cjk["name"].getDebugName(5) or ""
+
+    cjk_label = cjk_source_label(cjk_path.name)
+    prefix = cjk_glyph_prefix(cjk_path.name)
 
     src_parts = []
     if maple_version:
         src_parts.append("Maple Mono " + maple_version)
-    if wenkai_version:
-        src_parts.append("LXGW WenKai Mono GB " + wenkai_version)
+    if cjk_version:
+        src_parts.append(cjk_label + " " + cjk_version)
     version_str = ("Version " + (build_date or "1.000")) + ("; " + " + ".join(src_parts) if src_parts else "")
 
     scale_maple(font)
-    cps_added, wenkai_glyphs, cps_skipped = add_wenkai_fallback(font, wenkai)
-    finalize(font, weight, style, maple_copyright, wenkai_copyright, version_str, build_date)
+    cps_added, cjk_glyphs, cps_skipped = add_cjk_fallback(font, cjk, prefix)
+    finalize(font, weight, style, cjk_label, maple_copyright, cjk_copyright, version_str, build_date)
 
     font.save(str(out_path))
 
@@ -389,19 +429,22 @@ def merge_one(
         "weight": weight,
         "style": style,
         "source_maple": maple_path.name,
-        "source_wenkai": wenkai_path.name,
+        "source_cjk": cjk_path.name,
+        "cjk_label": cjk_label,
         "source_maple_version": maple_ver_internal,
-        "source_wenkai_version": wenkai_ver_internal,
+        "source_cjk_version": cjk_ver_internal,
+        "glyph_prefix": prefix,
         "glyphs": len(font.getGlyphOrder()),
         "cmap_codepoints": len(cmap),
-        "wenkai_codepoints_added": cps_added,
-        "wenkai_glyphs_added": wenkai_glyphs,
-        "wenkai_codepoints_skipped_non_chinese": cps_skipped,
+        "cjk_codepoints_added": cps_added,
+        "cjk_glyphs_added": cjk_glyphs,
+        "cjk_codepoints_skipped": cps_skipped,
         "upm": font["head"].unitsPerEm,
         "latin_advance": hmtx[cmap[ord("M")]][0],
         "cjk_advance": hmtx[cmap[ord("中")]][0],
         "latin_scale_y": LATIN_SCALE_Y,
-        "cjk_advance_scale": CJK_ADVANCE_SCALE,
+        "half_cell": HALF_CELL,
+        "full_cell": FULL_CELL,
         "latin_cap_height": font["OS/2"].sCapHeight,
         "latin_x_height": font["OS/2"].sxHeight,
         "ascent": font["hhea"].ascent,
@@ -410,7 +453,7 @@ def merge_one(
         "us_weight_class": font["OS/2"].usWeightClass,
     }
     font.close()
-    wenkai.close()
+    cjk.close()
 
     meta["size"] = out_path.stat().st_size
     meta["sha256"] = _sha256(out_path)

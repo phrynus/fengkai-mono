@@ -3,18 +3,20 @@
 Fengkai Mono automated build.
 
 Pipeline:
-1. Read latest GitHub Releases of Maple Mono (incl. pre-releases) and LXGW WenKai GB.
+1. Read latest GitHub Releases of Maple Mono (incl. pre-releases), LXGW WenKai GB and LXGW ZhenKai GB.
 2. Compare a source fingerprint against state.json; skip if nothing changed (unless --force).
-3. Download MapleMono-TTF.zip (standard width build, 3 weights) and WenKai Mono GB TTF assets (3 weights).
+3. Download MapleMono-TTF.zip (standard width build, 3 weights), WenKai Mono GB TTF assets
+   (Regular / Medium) and ZhenKai Slab GB TTF asset (Regular).
 4. Merge into FengkaiMono-{Light,Regular,Medium}.ttf via tools/merger.py.
 5. Render preview.png via headless Chromium (tools/docs.py).
 6. Regenerate README.md, state.json, build/release-notes.md, OFL.txt.
 7. Emit GitHub Actions outputs (release=true/false, tag=<release tag>).
 
-Weight mapping:
-    Maple Mono ExtraLight -> Light   (300) + WenKai Light   (300)
-    Maple Mono Light      -> Regular (400) + WenKai Regular (400)
-    Maple Mono Regular    -> Medium  (500) + WenKai Medium  (500)
+Weight mapping (Maple Mono stays unchanged, CJK source shifted up one weight;
+Medium replaces the CJK source with LXGW ZhenKai Slab GB):
+    Maple Mono Light   (300) + LXGW WenKai Mono GB Regular (400) -> Light   (300)
+    Maple Mono Regular (400) + LXGW WenKai Mono GB Medium  (500) -> Regular (400)
+    Maple Mono Medium  (500) + LXGW ZhenKai Slab GB Regular      -> Medium  (500)
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from fontTools.ttLib import TTFont
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -46,9 +49,16 @@ OUT_DIR = BUILD_DIR / "out"
 
 MAPLE_REPO = "subframe7536/maple-font"
 WENKAI_REPO = "lxgw/LxgwWenkaiGB"
+ZHENKAI_REPO = "lxgw/LxgwZhenKai"
 MAPLE_ASSET = "MapleMono-TTF.zip"
 DEFAULT_REPO = "phrynus/fengkai-mono"
 UA = "fengkai-mono-builder (+https://github.com/phrynus/fengkai-mono)"
+
+# Which upstream repo provides each CJK-source font file (see merger.PAIRS)
+CJK_REPO_BY_FILE = {
+    cjk_name: (ZHENKAI_REPO if "ZhenKai" in cjk_name else WENKAI_REPO)
+    for _, _, cjk_name, _, _ in merger.PAIRS
+}
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -164,16 +174,36 @@ def pick_asset(release: dict, name: str) -> dict:
 # ----------------------------------------------------------------------------- upstream
 
 
-def fetch_releases(token: str | None) -> tuple[dict, dict]:
+def fetch_releases(token: str | None) -> tuple[dict, dict, dict]:
     maple_rel = api_get(f"https://api.github.com/repos/{MAPLE_REPO}/releases?per_page=1", token)[0]
     wenkai_rel = api_get(f"https://api.github.com/repos/{WENKAI_REPO}/releases?per_page=1", token)[0]
-    return maple_rel, wenkai_rel
+    zhenkai_rel = api_get(f"https://api.github.com/repos/{ZHENKAI_REPO}/releases?per_page=1", token)[0]
+    return maple_rel, wenkai_rel, zhenkai_rel
 
 
-def build_fingerprint(maple_rel: dict, wenkai_rel: dict) -> dict:
+def _cjk_upstream_fingerprint(repo: str, rel: dict, names: list[str]) -> dict:
+    assets = [pick_asset(rel, n) for n in names]
+    return {
+        "repo": repo,
+        "tag": rel["tag_name"],
+        "prerelease": bool(rel.get("prerelease")),
+        "published_at": rel.get("published_at"),
+        "assets": [
+            {
+                "name": a["name"],
+                "size": a["size"],
+                "updated_at": a.get("updated_at"),
+                "digest": a.get("digest"),
+            }
+            for a in assets
+        ],
+    }
+
+
+def build_fingerprint(maple_rel: dict, wenkai_rel: dict, zhenkai_rel: dict) -> dict:
     maple_asset = pick_asset(maple_rel, MAPLE_ASSET)
-    wenkai_names = sorted({p[2] for p in merger.PAIRS})
-    wenkai_assets = [pick_asset(wenkai_rel, n) for n in wenkai_names]
+    wenkai_names = sorted(n for n, repo in CJK_REPO_BY_FILE.items() if repo == WENKAI_REPO)
+    zhenkai_names = sorted(n for n, repo in CJK_REPO_BY_FILE.items() if repo == ZHENKAI_REPO)
     return {
         "maple": {
             "repo": MAPLE_REPO,
@@ -185,21 +215,8 @@ def build_fingerprint(maple_rel: dict, wenkai_rel: dict) -> dict:
             "asset_updated_at": maple_asset.get("updated_at"),
             "asset_digest": maple_asset.get("digest"),
         },
-        "wenkai": {
-            "repo": WENKAI_REPO,
-            "tag": wenkai_rel["tag_name"],
-            "prerelease": bool(wenkai_rel.get("prerelease")),
-            "published_at": wenkai_rel.get("published_at"),
-            "assets": [
-                {
-                    "name": a["name"],
-                    "size": a["size"],
-                    "updated_at": a.get("updated_at"),
-                    "digest": a.get("digest"),
-                }
-                for a in wenkai_assets
-            ],
-        },
+        "wenkai": _cjk_upstream_fingerprint(WENKAI_REPO, wenkai_rel, wenkai_names),
+        "zhenkai": _cjk_upstream_fingerprint(ZHENKAI_REPO, zhenkai_rel, zhenkai_names),
     }
 
 
@@ -220,10 +237,11 @@ def main() -> int:
     build_time_utc = now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     print(f"repo={args.repo} force={force} skip_release={args.skip_release}")
-    maple_rel, wenkai_rel = fetch_releases(token)
-    fingerprint = build_fingerprint(maple_rel, wenkai_rel)
+    maple_rel, wenkai_rel, zhenkai_rel = fetch_releases(token)
+    fingerprint = build_fingerprint(maple_rel, wenkai_rel, zhenkai_rel)
     print(f"maple release: {maple_rel['tag_name']} (prerelease={maple_rel.get('prerelease')})")
     print(f"wenkai release: {wenkai_rel['tag_name']} (prerelease={wenkai_rel.get('prerelease')})")
+    print(f"zhenkai release: {zhenkai_rel['tag_name']} (prerelease={zhenkai_rel.get('prerelease')})")
 
     state_path = ROOT / "state.json"
     old_state: dict = {}
@@ -247,6 +265,7 @@ def main() -> int:
     # --- build workspace (verified downloads are reused) ---
     (SRC_DIR / "maple").mkdir(parents=True, exist_ok=True)
     (SRC_DIR / "wenkai").mkdir(parents=True, exist_ok=True)
+    (SRC_DIR / "zhenkai").mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # --- download Maple Mono zip ---
@@ -262,6 +281,7 @@ def main() -> int:
 
     maple_files = sorted({p[1] for p in merger.PAIRS})
     maple_hashes: dict[str, str] = {}
+    maple_license_text = ""
     with zipfile.ZipFile(maple_zip) as zf:
         by_basename = {Path(n).name: n for n in zf.namelist()}
         for fname in maple_files:
@@ -271,21 +291,25 @@ def main() -> int:
             with zf.open(by_basename[fname]) as srcf, open(target, "wb") as dstf:
                 shutil.copyfileobj(srcf, dstf)
             maple_hashes[fname] = sha256_file(target)
-        # OFL full text from the upstream zip (kept as repo OFL.txt)
+        # OFL full text from the upstream zip (combined with all copyrights below)
         lic_entry = by_basename.get("LICENSE.txt") or by_basename.get("OFL.txt")
         if lic_entry:
             lic_text = zf.read(lic_entry).decode("utf-8", errors="replace")
             if "SIL OPEN FONT LICENSE" in lic_text.upper():
-                (ROOT / "OFL.txt").write_text(lic_text, encoding="utf-8")
+                maple_license_text = lic_text
 
-    # --- download WenKai TTFs (3 in parallel) ---
-    wenkai_files = sorted({p[2] for p in merger.PAIRS})
-    wenkai_assets_by_name = {a["name"]: a for a in wenkai_rel.get("assets", [])}
-    wenkai_sizes: dict[str, int] = {}
+    # --- download CJK-source TTFs (in parallel) ---
+    cjk_files = sorted({p[2] for p in merger.PAIRS})
+    cjk_releases = {WENKAI_REPO: wenkai_rel, ZHENKAI_REPO: zhenkai_rel}
+    cjk_hashes: dict[str, str] = {}
+    cjk_sizes: dict[str, int] = {}
 
-    def _dl_wenkai(name: str) -> tuple[str, str, int]:
-        asset = pick_asset(wenkai_rel, name)
-        target = SRC_DIR / "wenkai" / name
+    def _cjk_dir(name: str) -> Path:
+        return SRC_DIR / ("zhenkai" if CJK_REPO_BY_FILE[name] == ZHENKAI_REPO else "wenkai")
+
+    def _dl_cjk(name: str) -> tuple[str, str, int]:
+        asset = pick_asset(cjk_releases[CJK_REPO_BY_FILE[name]], name)
+        target = _cjk_dir(name) / name
         print("downloading", asset["browser_download_url"])
         sha, size = download(
             asset["browser_download_url"],
@@ -295,40 +319,92 @@ def main() -> int:
         )
         return name, sha, size
 
-    wenkai_hashes: dict[str, str] = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for name, sha, size in pool.map(_dl_wenkai, wenkai_files):
-            wenkai_hashes[name] = sha
-            wenkai_sizes[name] = size
+        for name, sha, size in pool.map(_dl_cjk, cjk_files):
+            cjk_hashes[name] = sha
+            cjk_sizes[name] = size
+
+    # --- OFL.txt: license text + every upstream copyright notice ---
+    def _font_copyright(font_path: Path) -> str:
+        _f = TTFont(str(font_path))
+        try:
+            return (_f["name"].getDebugName(0) or "").strip()
+        finally:
+            _f.close()
+
+    cjk_copyrights = {n: _font_copyright(_cjk_dir(n) / n) for n in cjk_files}
+
+    def _fetch_text(url: str) -> str:
+        try:
+            req = Request(url, headers={"User-Agent": UA})
+            with urlopen(req, timeout=60) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except Exception as exc:
+            print(f"  [warn] failed to fetch {url}: {exc}")
+            return ""
+
+    def _license_notice(text: str) -> str:
+        idx = text.find("This Font Software is licensed")
+        return (text[:idx] if idx > 0 else text).strip()
+
+    if maple_license_text:
+        maple_notice = _license_notice(maple_license_text)
+        idx = maple_license_text.find("This Font Software is licensed")
+        license_body = maple_license_text[idx:].strip() if idx >= 0 else maple_license_text.strip()
+        upstream_notices = []
+        for repo in (WENKAI_REPO, ZHENKAI_REPO):
+            tag = cjk_releases[repo]["tag_name"]
+            txt = _fetch_text(f"https://raw.githubusercontent.com/{repo}/{tag}/OFL.txt")
+            notice = _license_notice(txt) if txt else ""
+            if not notice:
+                # fallback to the copyright stored in the font's name table
+                first_name = next(n for n, r in CJK_REPO_BY_FILE.items() if r == repo)
+                notice = cjk_copyrights.get(first_name, "")
+            if notice:
+                upstream_notices.append(notice)
+        notices = [
+            p.strip()
+            for p in (
+                maple_notice,
+                *upstream_notices,
+                "Fengkai Mono is a merged derivative combining the above fonts; "
+                "licensed under the SIL Open Font License, Version 1.1.",
+            )
+            if p and p.strip()
+        ]
+        (ROOT / "OFL.txt").write_text("\n\n".join(notices) + "\n\n" + license_body + "\n", encoding="utf-8")
 
     # --- merge ---
     files_meta: list[dict] = []
-    for out_name, maple_name, wenkai_name, weight, style in merger.PAIRS:
-        print(f"merging {out_name} <- {maple_name} + {wenkai_name} ...")
+    for out_name, maple_name, cjk_name, weight, style in merger.PAIRS:
+        cjk_repo = CJK_REPO_BY_FILE[cjk_name]
+        print(f"merging {out_name} <- {maple_name} + {cjk_name} ...")
         meta = merger.merge_one(
             SRC_DIR / "maple" / maple_name,
-            SRC_DIR / "wenkai" / wenkai_name,
+            _cjk_dir(cjk_name) / cjk_name,
             OUT_DIR / out_name,
             weight,
             style,
             maple_version=maple_rel["tag_name"],
-            wenkai_version=wenkai_rel["tag_name"],
+            cjk_version=cjk_releases[cjk_repo]["tag_name"],
             build_date=build_date,
         )
         print(
             f"  glyphs={meta['glyphs']} cmap={meta['cmap_codepoints']} "
-            f"added={meta['wenkai_codepoints_added']} size={docs.human_size(meta['size'])} sha256={meta['sha256'][:16]}..."
+            f"cjk_added={meta['cjk_codepoints_added']} size={docs.human_size(meta['size'])} sha256={meta['sha256'][:16]}..."
         )
         files_meta.append(meta)
 
-    ref = next((f for f in files_meta if f["style"] == "Regular"), files_meta[0])
+    by_style = {f["style"]: f for f in files_meta}
+    ref = by_style.get("Regular", files_meta[0])
     metrics = {
         "upm": ref["upm"],
         "latin": ref["latin_advance"],
         "cjk": ref["cjk_advance"],
         "ratio": round(ref["cjk_advance"] / ref["latin_advance"], 2),
         "latin_scale_y": ref["latin_scale_y"],
-        "cjk_advance_scale": ref["cjk_advance_scale"],
+        "half_cell": ref["half_cell"],
+        "full_cell": ref["full_cell"],
         "latin_cap": ref["latin_cap_height"],
         "latin_xheight": ref["latin_x_height"],
         "ascent": ref["ascent"],
@@ -336,7 +412,7 @@ def main() -> int:
         "line_gap": ref["line_gap"],
         "glyphs": ref["glyphs"],
         "cmap": ref["cmap_codepoints"],
-        "wenkai_added": ref["wenkai_codepoints_added"],
+        "cjk_added": ref["cjk_codepoints_added"],
     }
 
     # --- release tag ---
@@ -376,7 +452,7 @@ def main() -> int:
             "asset_sha256": maple_asset_sha256,
             "source_files": maple_files,
             "source_sha256": maple_hashes,
-            "font_version": files_meta[0]["source_maple_version"],
+            "font_version": ref["source_maple_version"],
         },
         "wenkai": {
             "repo": WENKAI_REPO,
@@ -389,12 +465,32 @@ def main() -> int:
             "assets": [
                 {
                     "name": n,
-                    "size": wenkai_sizes[n],
-                    "sha256": wenkai_hashes[n],
+                    "size": cjk_sizes[n],
+                    "sha256": cjk_hashes[n],
                 }
-                for n in wenkai_files
+                for n in cjk_files
+                if CJK_REPO_BY_FILE[n] == WENKAI_REPO
             ],
-            "font_version": files_meta[0]["source_wenkai_version"],
+            "font_version": by_style["Light"]["source_cjk_version"],
+        },
+        "zhenkai": {
+            "repo": ZHENKAI_REPO,
+            "url": f"https://github.com/{ZHENKAI_REPO}",
+            "tag": zhenkai_rel["tag_name"],
+            "prerelease": bool(zhenkai_rel.get("prerelease")),
+            "published_at": zhenkai_rel.get("published_at"),
+            "html_url": zhenkai_rel.get("html_url")
+            or f"https://github.com/{ZHENKAI_REPO}/releases/tag/{zhenkai_rel['tag_name']}",
+            "assets": [
+                {
+                    "name": n,
+                    "size": cjk_sizes[n],
+                    "sha256": cjk_hashes[n],
+                }
+                for n in cjk_files
+                if CJK_REPO_BY_FILE[n] == ZHENKAI_REPO
+            ],
+            "font_version": by_style["Medium"]["source_cjk_version"],
         },
         "metrics": metrics,
         "files": files_meta,
@@ -416,8 +512,9 @@ def main() -> int:
             "date": build_date,
             "time_utc": build_time_utc,
             "release_tag": tag,
-            "maple_font_version": files_meta[0]["source_maple_version"],
-            "wenkai_font_version": files_meta[0]["source_wenkai_version"],
+            "maple_font_version": ref["source_maple_version"],
+            "wenkai_font_version": by_style["Light"]["source_cjk_version"],
+            "zhenkai_font_version": by_style["Medium"]["source_cjk_version"],
         },
         "metrics": metrics,
         "files": [
@@ -430,10 +527,11 @@ def main() -> int:
                     "size",
                     "sha256",
                     "source_maple",
-                    "source_wenkai",
+                    "source_cjk",
+                    "cjk_label",
                     "glyphs",
                     "cmap_codepoints",
-                    "wenkai_codepoints_added",
+                    "cjk_codepoints_added",
                 )
             }
             for f in files_meta

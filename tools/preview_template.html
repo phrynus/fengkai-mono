@@ -431,7 +431,7 @@
       <header class="head">
         <div>
           <h1>Fengkai Mono <span class="cn">枫楷等宽</span></h1>
-          <p class="tagline">Maple Mono（英文 / 代码为主） × 霞鹜文楷 GB 等宽版（中文为辅） → 合并为单一等宽字体 · 原生 2:1 网格</p>
+          <p class="tagline">Maple Mono（英文 / 代码为主） × 霞鹜文楷 GB 等宽版 / 霞鹜臻楷 Slab GB（中文为辅） → 合并为单一等宽字体 · 原生 2:1 网格</p>
         </div>
         <div class="stamp" id="stamp"></div>
       </header>
@@ -444,7 +444,7 @@
       </div>
 
       <section>
-        <h2><span class="no">01</span>Weights<span class="hint">字重 300 / 400 / 500（Maple 上移一档 · 文楷不变）</span></h2>
+        <h2><span class="no">01</span>Weights<span class="hint">字重 300 / 400 / 500（Maple 不变 · 中文源上移一档，500 用臻楷 Slab GB）</span></h2>
         <div class="panel">
           <div class="wrow">
             <span class="wlab">300 Light</span>
@@ -465,7 +465,7 @@
         <section>
           <h2><span class="no">02</span>Code &amp; Ligatures<span class="hint">代码 / 连字（保留 Maple GSUB）</span></h2>
           <div class="panel">
-            <pre class="code"><span class="c">// 注释：英文 / 符号来自 Maple Mono，中文来自霞鹜文楷 GB</span>
+            <pre class="code"><span class="c">// 注释：英文 / 符号来自 Maple Mono，中文来自霞鹜文楷 GB / 霞鹜臻楷 GB</span>
 <span class="k">import</span> { useState } <span class="k">from</span> <span class="s">"react"</span>;
 
 <span class="k">const</span> <span class="f">fib</span> = (n: <span class="t">number</span>): <span class="t">number</span> =&gt;
@@ -483,11 +483,12 @@
           </div>
         </section>
         <section>
-          <h2><span class="no">03</span>Chinese<span class="hint">中文（霞鹜文楷 GB 等宽版）</span></h2>
+          <h2><span class="no">03</span>Chinese<span class="hint">中文（300/400：霞鹜文楷 GB 等宽版 · 500：霞鹜臻楷 Slab GB）</span></h2>
           <div class="panel">
             <p class="zh-big">落霞与孤鹜齐飞，秋水共长天一色。</p>
             <p class="zh-p">
-              「霞鹜文楷 GB」是基于 FONTWORKS 出品的 Klee One 衍生的开源楷体，字形遵循中国大陆国标（G 源字形），本字体使用其<b>等宽版</b>（LXGW WenKai Mono GB），汉字宽度恰为拉丁字符的两倍。
+              「霞鹜文楷 GB」是基于 FONTWORKS 出品的 Klee One 衍生的开源楷体，字形遵循中国大陆国标（G 源字形），本字体使用其<b>等宽版</b>（LXGW WenKai Mono GB）；
+              500 Medium 则改用同作者的<b>霞鹜臻楷 Slab GB</b>（LXGW ZhenKai Slab GB）。汉字字格 1200，恰为拉丁字符（600）的两倍。
             </p>
             <p class="zh-p"><span class="hl">今天写了 42 行 TypeScript 代码，运行耗时 3.5 秒；maple + 文楷 = 最佳混排组合！</span></p>
             <p class="zh-mini">
@@ -500,7 +501,7 @@
       </div>
 
       <section>
-        <h2><span class="no">04</span>Symbols<span class="hint">符号（一律来自 Maple Mono；文楷仅在 Maple 缺失时补入中文 / 韩文 / 拉丁 / 希腊 / 假名等文字）</span></h2>
+        <h2><span class="no">04</span>Symbols<span class="hint">符号（一律来自 Maple Mono；中文源仅在 Maple 缺失时补入中文 / 韩文 / 拉丁 / 希腊 / 假名等文字）</span></h2>
         <div class="panel">
           <div class="symrow"><span class="lbl">运算</span><span class="sym">+ − × ÷ = ≠ ≈ &lt; &gt; ≤ ≥ ± √ ∝ ∞ ∑ ∏ ∫ ∂ ∇ ∀ ∃ ∈ ∉ ⊂ ⊃ ∪ ∩ ∅</span></div>
           <div class="symrow"><span class="lbl">编程</span><span class="sym">! @ # $ % ^ &amp; * ( ) [ ] { } \ | ~ ` _ - + = ; : , . ? " ' := -&gt; &lt;= &gt;= &amp;&amp; ||</span></div>
@@ -533,8 +534,8 @@
 
       <footer>
         <div>
-          <b>Fengkai Mono</b> · 合并衍生物（SIL OFL 1.1）· 上游：<b>Maple Mono</b>（subframe7536） + <b>LXGW WenKai GB</b>（LXGW / Klee Project）<br />
-          保留字体名声明：本字体不使用 LXGW WenKai GB 的保留名称（LXGW / 霞鹜 / 霞鶩 / 落霞孤鹜 / 落霞孤鶩）；版权声明完整保留于字体 name 表中。
+          <b>Fengkai Mono</b> · 合并衍生物（SIL OFL 1.1）· 上游：<b>Maple Mono</b>（subframe7536） + <b>LXGW WenKai GB / LXGW ZhenKai GB</b>（LXGW / Klee Project）<br />
+          保留字体名声明：本字体不使用 LXGW WenKai GB / LXGW ZhenKai GB 的保留名称（LXGW / 霞鹜 / 霞鶩 / 落霞孤鹜 / 落霞孤鶩）；版权声明完整保留于字体 name 表中。
         </div>
         <div style="text-align: right">
           <b id="foot-repo"></b><br />
@@ -555,6 +556,7 @@
 
       const M = INFO.maple;
       const W = INFO.wenkai;
+      const Z = INFO.zhenkai;
       const FT = INFO.metrics;
       const FILES = INFO.files;
 
@@ -566,7 +568,7 @@
 
       $('chips').innerHTML = [
         ['合并字体 · 单一 TTF', ''],
-        ['英文 Maple Mono 为主 · 中文霞鹜文楷 GB 为辅', 'c2'],
+        ['英文 Maple Mono 为主 · 中文霞鹜文楷 GB / 霞鹜臻楷 GB 为辅', 'c2'],
         [`UPM ${FT.upm} · 拉丁 ${FT.latin} · 汉字 ${FT.cjk}（${FT.ratio}:1）· 中:英 1:0.9`, 'c3'],
         ['字重 300 / 400 / 500', ''],
         ['GSUB 连字保留 · SIL OFL 1.1', 'c2'],
@@ -602,6 +604,19 @@
           <span class="k">version</span>
           <span class="v"><small>${esc(W.font_version || '—')}</small></span>
         </div>
+        <div class="subhead">LXGW ZhenKai GB · ${esc(Z.tag)} · ${esc(day(Z.published_at))}${Z.prerelease ? ' · pre-release' : ''}</div>
+        <div class="kv">
+          ${Z.assets
+            .map(
+              (a) =>
+                `<span class="k">${esc(a.name.replace('LXGWZhenKaiSlabGB-', '').replace('.ttf', ''))}</span><span class="v">${esc(
+                  a.name,
+                )} <small>${mb(a.size)}</small> <span class="hash">${esc(a.sha256 ? a.sha256.slice(0, 16) : '')}</span></span>`,
+            )
+            .join('')}
+          <span class="k">version</span>
+          <span class="v"><small>${esc(Z.font_version || '—')}</small></span>
+        </div>
       `;
 
       $('card-metrics').innerHTML = `
@@ -609,10 +624,10 @@
         <div class="kv">
           <span class="k">grid</span><span class="v"><span class="green">拉丁 ${FT.latin} / 汉字 ${FT.cjk} = 1 : ${FT.ratio}</span> <small>（UPM ${FT.upm}，原生 2:1）</small></span>
           <span class="k">vertical</span><span class="v">ascent ${FT.ascent} · descent ${FT.descent} · lineGap ${FT.line_gap} <small>(USE_TYPO_METRICS)</small></span>
-          <span class="k">glyphs</span><span class="v">${FT.glyphs.toLocaleString()} <small>（Maple 基底 + 文楷补充）</small></span>
+          <span class="k">glyphs</span><span class="v">${FT.glyphs.toLocaleString()} <small>（Maple 基底 + 中文源补充）</small></span>
           <span class="k">cmap</span><span class="v">${FT.cmap.toLocaleString()} codepoints</span>
-          <span class="k">fallback</span><span class="v"><span class="pink">+${FT.wenkai_added.toLocaleString()}</span> 个文楷嵌入码位（Maple 缺失才补入：中文 / 韩文 / 拉丁 / 希腊 / 假名，字形名加 <b>wk.</b> 前缀）</span>
-          <span class="k">scale</span><span class="v">拉丁 600 原宽（纵向 ×0.9，cap ${FT.latin_cap} / x-height ${FT.latin_xheight}）· 汉字字格 1200，文楷 1000 字形居中留空（同 Maple Mono CN）</span>
+          <span class="k">fallback</span><span class="v"><span class="pink">+${FT.cjk_added.toLocaleString()}</span> 个中文源嵌入码位（Maple 缺失才补入：中文 / 韩文 / 拉丁 / 希腊 / 假名，字形名加 <b>wk.</b> / <b>zk.</b> 前缀）</span>
+          <span class="k">scale</span><span class="v">拉丁 600 原宽（纵向 ×0.9，cap ${FT.latin_cap} / x-height ${FT.latin_xheight}）· 汉字字格 1200，中文源 1000 字形居中留空（同 Maple Mono CN）</span>
           <span class="k">tables</span><span class="v">glyf · GSUB 连字保留 · cmap format 4/12 · post 2.0</span>
           <span class="k">weights</span><span class="v">300 Light · 400 Regular · 500 Medium</span>
         </div>
@@ -628,7 +643,7 @@
             <span class="meta">${mb(f.size)}</span>
           </div>
           <div class="fileline" style="margin: -3px 0 4px 86px">
-            <span class="hash">⇐ ${esc(f.source_maple)} + ${esc(f.source_wenkai)}</span>
+            <span class="hash">⇐ ${esc(f.source_maple)} + ${esc(f.source_cjk)}</span>
           </div>
           <div class="fileline" style="margin: -4px 0 6px 86px">
             <span class="hash">sha256 ${esc(f.sha256.slice(0, 24))}…</span>
@@ -642,7 +657,7 @@
       const sizeRow = (s, sample) =>
         `<div class="srow"><span class="slab">${s}px</span><span class="stxt" style="font-size:${s}px">${sample}</span></div>`;
       $('sizes').innerHTML =
-        `<div class="size-col">${SIZES_SMALL.map((s) => sizeRow(s, 'Maple 0123 · 霞鹜文楷 中文')).join('')}</div>` +
+        `<div class="size-col">${SIZES_SMALL.map((s) => sizeRow(s, 'Maple 0123 · 霞鹜 中文')).join('')}</div>` +
         `<div class="size-col">${SIZES_BIG.map((s) => sizeRow(s, 'Maple 中文 0123')).join('')}</div>`;
 
       // footer
