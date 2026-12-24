@@ -20,16 +20,16 @@
 
 | 字重 | 文件 | Maple Mono 源 | 中文源 | 大小 | SHA-256 |
 |---|---|---|---|---|---|
-| 300 Light | [FengkaiMono-Light.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Light.ttf) | `MapleMono-Light.ttf` | `LXGWWenKaiMonoGB-Regular.ttf` | 24.60 MB | `578da11324f8215129932d38f4aa8191bc3e6fa6b5bd50a16d3efa6364585fac` |
-| 400 Regular | [FengkaiMono-Regular.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Regular.ttf) | `MapleMono-Regular.ttf` | `LXGWWenKaiMonoGB-Medium.ttf` | 24.60 MB | `6c62ce1379b5da49215bf19f95e3dae7148258345fcbe07a3f0dc91e3923d693` |
-| 500 Medium | [FengkaiMono-Medium.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Medium.ttf) | `MapleMono-Medium.ttf` | `LXGWZhenKaiSlabGB-Regular.ttf` | 16.74 MB | `6a4602ca0ba5ff819d87aaa9e9c9eb984764b2e164e20c7bbac33db4ce3b4237` |
+| 300 Light | [FengkaiMono-Light.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Light.ttf) | `MapleMono-Light.ttf` | `LXGWWenKaiMonoGB-Regular.ttf` | 24.60 MB | `30880d3e9ff2d053611855bf125037d3ff3b0f79da4c7ea53ee26df57c5eb3aa` |
+| 400 Regular | [FengkaiMono-Regular.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Regular.ttf) | `MapleMono-Regular.ttf` | `LXGWWenKaiMonoGB-Medium.ttf` | 24.60 MB | `d767e8cd442c054c64b32d57db46f8d57d200bb50ab1649acd5b4b9e3a66bf39` |
+| 500 Medium | [FengkaiMono-Medium.ttf](https://github.com/phrynus/fengkai-mono/releases/download/v2026.12.24/FengkaiMono-Medium.ttf) | `MapleMono-Medium.ttf` | `LXGWZhenKaiSlabGB-Regular.ttf` | 16.74 MB | `5851803cd7e7f3c7d84edbbe2acbbf54b29f5b7750e26c9a6cae9f90773516d3` |
 
 SHA-256 校验清单：
 
 ```text
-578da11324f8215129932d38f4aa8191bc3e6fa6b5bd50a16d3efa6364585fac  FengkaiMono-Light.ttf  (300 Light, 24.60 MB)
-6c62ce1379b5da49215bf19f95e3dae7148258345fcbe07a3f0dc91e3923d693  FengkaiMono-Regular.ttf  (400 Regular, 24.60 MB)
-6a4602ca0ba5ff819d87aaa9e9c9eb984764b2e164e20c7bbac33db4ce3b4237  FengkaiMono-Medium.ttf  (500 Medium, 16.74 MB)
+30880d3e9ff2d053611855bf125037d3ff3b0f79da4c7ea53ee26df57c5eb3aa  FengkaiMono-Light.ttf  (300 Light, 24.60 MB)
+d767e8cd442c054c64b32d57db46f8d57d200bb50ab1649acd5b4b9e3a66bf39  FengkaiMono-Regular.ttf  (400 Regular, 24.60 MB)
+5851803cd7e7f3c7d84edbbe2acbbf54b29f5b7750e26c9a6cae9f90773516d3  FengkaiMono-Medium.ttf  (500 Medium, 16.74 MB)
 ```
 
 ## 字重映射
@@ -85,7 +85,7 @@ Workflow：[`.github/workflows/build.yml`](.github/workflows/build.yml) · [运�
 
 ## 当前构建信息
 
-- 构建时间（UTC）：`2026-12-24T06:48:23Z`（2026-12-24）
+- 构建时间（UTC）：`2026-12-24T06:55:56Z`（2026-12-24）
 - Release：[`v2026.12.24`](https://github.com/phrynus/fengkai-mono/releases/tag/v2026.12.24)
 - **Maple Mono**：[`v8.0-beta.4`](https://github.com/subframe7536/maple-font/releases/tag/v8.0-beta.4) · pre-release · 发布 2026-11-22
   - asset：`MapleMono-TTF.zip`（2.51 MB）· sha256 `737c3fc5b65d756b04e7d4d538d84c0d459409124afe3565e2a95df86e429fe7`
@@ -133,4 +133,4 @@ python tools/build.py --force --skip-release
 
 ---
 
-*本 README 与 `preview.png` 由 `tools/docs.py` 自动生成 · 最后构建：2026-12-24T06:48:23Z*
+*本 README 与 `preview.png` 由 `tools/docs.py` 自动生成 · 最后构建：2026-12-24T06:55:56Z*
