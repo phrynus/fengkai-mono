@@ -3,13 +3,13 @@
   "sources": {
     "maple": {
       "repo": "subframe7536/maple-font",
-      "tag": "v8.0",
+      "tag": "v8.1",
       "prerelease": false,
-      "published_at": "2026-12-30T23:42:04Z",
+      "published_at": "2027-01-01T08:36:59Z",
       "asset": "MapleMono-TTF.zip",
-      "asset_size": 2649607,
-      "asset_updated_at": "2026-12-30T19:13:58Z",
-      "asset_digest": "sha256:2fe97fdbd4d98923c244fc50525275eb11b702255efdeb62bc717870bf96c60e"
+      "asset_size": 2660212,
+      "asset_updated_at": "2027-01-01T08:21:09Z",
+      "asset_digest": "sha256:8513d79025351263146c794f78704cc3f1e69ea3e5ead772ddeec3344a3b71d5"
     },
     "wenkai": {
       "repo": "lxgw/LxgwWenkaiGB",
@@ -47,10 +47,10 @@
     }
   },
   "build": {
-    "date": "2026-12-31",
-    "time_utc": "2026-12-31T06:42:50Z",
-    "release_tag": "v2026.12.31",
-    "maple_font_version": "Version 8.005",
+    "date": "2027-01-01",
+    "time_utc": "2027-01-01T19:59:21Z",
+    "release_tag": "v2027.01.01",
+    "maple_font_version": "Version 8.010",
     "wenkai_font_version": "Version 1.531; December 26, 2026",
     "zhenkai_font_version": "Version 0.828;November 17, 2026;FontCreator 15.0.0.3048 64-bit"
   },
@@ -67,7 +67,7 @@
     "ascent": 1020,
     "descent": -300,
     "line_gap": 0,
-    "glyphs": 47314,
+    "glyphs": 47318,
     "cmap": 46749,
     "cjk_added": 44785
   },
@@ -76,12 +76,12 @@
       "file": "FengkaiMono-Light.ttf",
       "weight": 300,
       "style": "Light",
-      "size": 25800188,
-      "sha256": "bca76ac0cfce67082a08e8d42a29c3116512280392adef8dd4dd021e95a7edde",
+      "size": 25801380,
+      "sha256": "b937d5ac185ce11c0c5bf116c13bd63f09317612a3645900befb3804e411f0af",
       "source_maple": "MapleMono-Light.ttf",
       "source_cjk": "LXGWWenKaiMonoGB-Regular.ttf",
       "cjk_label": "LXGW WenKai Mono GB",
-      "glyphs": 47314,
+      "glyphs": 47318,
       "cmap_codepoints": 46749,
       "cjk_codepoints_added": 44785
     },
@@ -89,12 +89,12 @@
       "file": "FengkaiMono-Regular.ttf",
       "weight": 400,
       "style": "Regular",
-      "size": 25804984,
-      "sha256": "575733e55fb0a4e7e5a51c39111461bf387a0cb8cf52ee794f1fff277a6d765f",
+      "size": 25806180,
+      "sha256": "8f8899ec1535195d5a58a0c975d859c233d25c75531a737805634e5bd7f1b9a9",
       "source_maple": "MapleMono-Regular.ttf",
       "source_cjk": "LXGWWenKaiMonoGB-Medium.ttf",
       "cjk_label": "LXGW WenKai Mono GB",
-      "glyphs": 47314,
+      "glyphs": 47318,
       "cmap_codepoints": 46749,
       "cjk_codepoints_added": 44785
     },
@@ -102,12 +102,12 @@
       "file": "FengkaiMono-Medium.ttf",
       "weight": 500,
       "style": "Medium",
-      "size": 17558304,
-      "sha256": "5ae707974deaa17c15be6f2497f97c9bf67d1dcf4bcbc6d81129422ddb35e57c",
+      "size": 17559500,
+      "sha256": "fb12e1b776d988361cb4ce87c9b478bcf2264f48f404bea48f370b9666fda5b7",
       "source_maple": "MapleMono-Medium.ttf",
       "source_cjk": "LXGWZhenKaiSlabGB-Regular.ttf",
       "cjk_label": "LXGW ZhenKai Slab GB",
-      "glyphs": 25294,
+      "glyphs": 25298,
       "cmap_codepoints": 24688,
       "cjk_codepoints_added": 22724
     }
